@@ -5,7 +5,10 @@
 <form method="post" class="fields"><?php form('forgot')?><label>E-Mail-Adresse<input type="email" name="email" required autocomplete="email"></label><button class="btn">Code anfordern</button></form>
 <?php else:?>
 <p><?=$page==='verify'?'Bestätige deine E-Mail-Adresse, um fortzufahren.':'Wenn ein Konto zu deiner Adresse existiert, wurde ein Code erstellt.'?></p>
-<p class="muted">Öffne im Projektordner <b>mail.command</b>. Der achtstellige Code gilt 15 Minuten.</p>
+<?php if(defined('NP_HOSTED_PREVIEW')):?>
+<?php if(smtpReady()):?><p class="muted">Der achtstellige Bestätigungscode wird an das konfigurierte Testpostfach gesendet und ist 15 Minuten gültig. Prüfe auch den Spam-Ordner.</p>
+<?php else:?><p class="muted">Der E-Mail-Versand ist noch nicht eingerichtet. Der Betreiber kann den Testcode im privaten Postausgang abrufen. Der Code gilt 15 Minuten.</p><?php endif?>
+<?php else:?><p class="muted">Öffne im Projektordner <b>mail.command</b>. Der achtstellige Code gilt 15 Minuten.</p><?php endif?>
 <form method="post" class="fields"><?php form($page)?>
 <label>Bestätigungscode<input name="code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="one-time-code" required></label>
 <?php if($page==='reset'):?><label>Neues Passwort<input name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required></label><?php endif?>
