@@ -2,6 +2,7 @@
 declare(strict_types=1);
 // Only Stripe test sessions. No secrets, card data or provider URLs in the browser storage.
 function paymentMode():string {
+ if(defined('NP_HOSTED_PREVIEW'))return defined('NP_HOSTED_TEST')?'simulation':'disabled';
  $mode=getenv('NP_PAYMENT')?:'simulation';
  if($mode==='simulation')return $mode;
  return $mode==='stripe-test' && preg_match('/^sk_test_[a-zA-Z0-9]+$/D',(string)getenv('NP_STRIPE_KEY'))
