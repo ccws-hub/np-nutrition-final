@@ -18,7 +18,7 @@ foreach($orders as $order):$summary=json_decode($order['summary'],true);?>
 <?php else:?>
 <small>Mein Konto</small><h1><?=$register?'Konto erstellen':'Willkommen zurück'?></h1>
 <?php if(isset($_GET['changed'])):?><p role="status">Bitte melde dich mit deinem neuen Passwort an.</p><?php endif?>
-<p class="muted">Lokale Vorschau · Bitte nur Testdaten verwenden.</p>
+<p class="muted"><?=defined('NP_HOSTED_PREVIEW')?'Geschützter Shop-Test':'Lokale Vorschau'?> · Bitte nur Testdaten verwenden.</p>
 <form class="fields" method="post"><?php form($page)?>
 <?php if($register):?><label>Vorname<input name="name" maxlength="80" autocomplete="given-name" required></label><?php endif?>
 <label>E-Mail-Adresse<input type="email" name="email" autocomplete="username" required></label>
