@@ -382,3 +382,4 @@ app/shared/server-config.php
 app/mail/smtp.php
 tools/mail-worker.php
 tools/hosted-check.php
+tools/database-setup.php
