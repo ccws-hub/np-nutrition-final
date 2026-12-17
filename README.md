@@ -67,3 +67,11 @@ Dieses Paket für den lokalen Test getrennt vom WordPress- und Live-Shop aufbewa
 
 ## Typografie
 Die zentrale Schriftdefinition steht in public/assets/styles/typography.css. NP Sans verwendet Inter Variable und für arabische und persische Zeichen Vazirmatn Variable. Beide Dateien liegen in public/assets/fonts. Es gibt keine externen Schriftanfragen. Die Lizenzen liegen in docs/licenses. Der PDF-Testbeleg verwendet weiterhin PDF-Standardschriften.
+
+## Gemeinsame Funktionsabnahme (Plesk / DirectAdmin)
+
+- `php tools/release-check.php --check` prüft MariaDB-Logik in temporären Tabellen, aktiven Treiber, PHP-Syntax, Admin-MFA, SMTP-TLS/Anmeldung und den lesenden Stripe-Sandbox-API-Zugriff. Es sendet keine E-Mail und erstellt keine Zahlung.
+- Nach erfolgreichem MariaDB-Logiktest in der privaten `config/local.php` unter `database` den Wert `'driver'=>'mysql'` setzen. Vorher sichern; vorhandene SQLite-Testkonten werden nicht automatisch migriert. Neu anmelden.
+- `php tools/release-check.php --prepare` legt bei erfolgreichem MariaDB-Logiktest und aktivem mysql-Treiber die Bewertungstabelle an, sofern sie fehlt. Keine Bestandsänderung und keine Überschreibung bestehender Bewertungen. Danach `php tools/database-lock.php --confirm` ausführen.
+- Passwort und MFA bei Bedarf mit den separaten Admin-Skripten einrichten. Geheimnisse ausschließlich privat sichern. `php tools/mail-worker.php --send-test` sendet eine Nachricht an das autorisierte Testpostfach; Eingang prüfen.
+- Cronjobs und Stripe-Webhook wie oben einrichten. Browser-Test vollständig durchführen. Ein erfolgreicher Vorcheck ist keine Produktionsfreigabe.

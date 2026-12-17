@@ -395,3 +395,4 @@ views/admin/reviews.php
 views/shared/footer.php
 views/shared/legal.php
 tools/reviews-setup.php
+tools/release-check.php

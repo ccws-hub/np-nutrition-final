@@ -2,10 +2,13 @@
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit;
 ini_set('display_errors','0');
-require dirname(__DIR__).'/app/bootstrap.php';
-require dirname(__DIR__).'/app/payments/stripe.php';
+require_once dirname(__DIR__).'/app/bootstrap.php';
+require_once dirname(__DIR__).'/app/payments/stripe.php';
 function must(bool $condition,string $step):void{if(!$condition)throw new RuntimeException($step);}
-$step='MariaDB Verbindung';
+function verifyMariaDatabase():bool {
+ global $db,$items;
+ $previousDb=$db??null;$previousItems=$items??null;
+ $step='MariaDB Verbindung';
 try{
  $db=openShopDatabase('mysql');
  $counts=[];
@@ -62,4 +65,16 @@ try{
  must((int)query('SELECT quantity FROM inventory WHERE sku=?',['fixture'])->fetchColumn()===0,'Stripe stock deducted');
  echo "Signierter Test-Webhook (Fixture): OK\n";
  echo "MariaDB Logiktest: OK | Nur temporäre Tabellen, keine externen Zahlungen oder E-Mails.\n";
-}catch(Throwable){fwrite(STDERR,"MariaDB Logiktest: FEHLER bei ".$step." | PHP/DB-Rechte und Schema prüfen. Keine Umschaltung.\n");exit(1);}
+ return true;
+}catch(Throwable $e){
+ $code=$e instanceof PDOException?(string)$e->getCode():'';
+ $detail=preg_match('/^[0-9A-Z]{5}$/D',$code)?' | SQLSTATE '.$code:'';
+ fwrite(STDERR,"MariaDB Logiktest: FEHLER bei ".$step.$detail." | PHP/DB-Rechte und Schema prüfen. Keine Umschaltung.\n");
+ return false;
+}finally{
+ // Dropping the connection removes all session-private temporary tables.
+ $db=$previousDb;$items=$previousItems;
+}
+}
+if(realpath($_SERVER['SCRIPT_FILENAME']??'')===__FILE__)exit(verifyMariaDatabase()?0:1);
+
