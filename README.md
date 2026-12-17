@@ -6,13 +6,15 @@ Lokale Shopvorschau. Die Oberfläche bleibt deutsch. Alle Datei- und Ordnernamen
 
 Nur `public` als Dokumentenstamm setzen; PHP 8.4 mit PDO SQLite und OpenSSL, HTTPS mit gültigem Zertifikat und beschreibbares privates `storage` sind Voraussetzung. Der öffentliche Katalog, Warenkorb und Merkzettel sind nutzbar; Gastaktionen verändern ausschließlich die eigene Sitzung. Kundenkonten, Verwaltung und Kaufabschluss bleiben ohne Testzugang gesperrt.
 
-1. Als Subscription-Systembenutzer einmalig `php tools/hosted-test.php` ausführen (in Plesk auch als manuelle PHP-Aufgabe möglich). Den generierten Testcode privat sichern, nicht in Git, E-Mail oder Chat kopieren.
-2. Unter `/?p=hosted-test` über HTTPS mit dem Code anmelden. Die Test-Sitzung läuft nach 60 Minuten ab.
-3. Nur fiktive Konten und Adressen nutzen. Verifizierungscodes aus `php tools/mail.php` lesen. Mit `php tools/admin.php` separat einen Admin-Testzugang anlegen.
-4. Eine simulierte Bestellung, den PDF-Testbeleg, das Konto und die Lageränderung prüfen. Hosted Test verwendet ausschließlich Simulation; Stripe-Webhooks sind serverseitig gesperrt. Kein automatischer Mailversand, keine echte Zahlung, keine Lieferaufträge.
-5. Mit `php tools/hosted-test.php --disable` den Testzugang und alle Test-Sitzungen sperren; `--reset` ersetzt den Code. Die lokale Testdatenbank ist keine Produktionsdatenbank.
+1. `php tools/hosted-check.php` prüft PHP-Syntax, Erweiterungen, den privaten Speicher und die SQLite-Testdatenbank. `php tests/paths.php` prüft zusätzlich die Dateistruktur und Bildpfade.
+2. Als Subscription-Systembenutzer einmalig `php tools/hosted-test.php` ausführen. Den generierten Testcode privat sichern. Unter `/?p=hosted-test` über HTTPS anmelden. Die Test-Sitzung läuft nach 60 Minuten ab. Mit `--disable` alle Test-Sitzungen sperren; `--reset` ersetzt den Code.
+3. `config/server-test.example.php` ausschließlich auf Plesk nach `config/local.php` kopieren. Die Datei enthält private Zugangsdaten, ist in Git ignoriert und gehört nie unter `public`. Bei Deployments und Sicherungen `storage` und `config/local.php` erhalten.
+4. SMTP für genau ein autorisiertes eigenes Testpostfach konfigurieren. `smtp.enabled` auf true setzen, Host, Port (465 TLS oder 587 STARTTLS), Benutzer, Passwort, Absender und erlaubten Empfänger eintragen. `php tools/mail-worker.php --check` prüft Anmeldung und TLS ohne Versand. Danach `php tools/mail-worker.php` ohne Argumente als aktive PHP-Aufgabe jede Minute (`* * * * *`) ausführen. Bestätigungscode, Passwort-Reset und Bestellnachricht werden aus der privaten Outbox zugestellt; unklare Übertragungen werden nicht blind wiederholt. Bei abgelaufenem Code einen neuen anfordern.
+5. Stripe im Sandbox-Modus konfigurieren. Endpoint `https://shop.aharimani.de/stripe-webhook` in Stripe Sandbox registrieren; Events `checkout.session.completed`, `checkout.session.expired` und `checkout.session.async_payment_succeeded` wählen. In `config/local.php` den Test-Secret-Key (sk_test_), das Signing Secret (whsec_) und Modus stripe-test hinterlegen. Rückkehr-URL ist fest auf https://shop.aharimani.de eingestellt. Der Webhook benötigt keine Browser-Sitzung, prüft aber die Stripe-Signatur und akzeptiert keine Live-Events. `php tools/reconcile.php` kann offene Stripe-Testversuche abgleichen.
+6. Mit `php tools/admin.php` separat einen Admin-Testzugang anlegen. Unter `/?p=admin` nach Anmeldung am Testzugang Bestände und Bestellungen prüfen. Nur Testdaten verwenden.
+7. Testbestellung über Registrierung, E-Mail-Code, Checkout, Sandbox-Zahlung, Bestellübersicht, PDF-Testbeleg und Lageränderung prüfen.
 
-`php tests/paths.php` prüft die PHP-Voraussetzungen und die Dateistruktur. Keine echten Kundendaten in dieser Installation erfassen. Vor Produktion sind separate geprüfte Bestände, rechtliche Angaben, Mailtransport, Stripe-Live-Integration und Sicherheitstests erforderlich.
+Die Installation unterstützt keine echten Abbuchungen und Lieferaufträge. Die persistente SQLite-Testdatenbank ist keine freigegebene Produktionsdatenbank. Vor Produktion sind gesicherte Istbestände, rechtliche Angaben, dauerhafte Datenbank-/Backup-Strategie, Kundendaten- und E-Mail-Sicherheit, Stripe-Live-Integration und Abnahmetests erforderlich.
 
 ## Auf dem Mac starten
 
