@@ -22,11 +22,12 @@ try{
  $args=[strtolower($s['recipient']),time()-900];
  while($count<20 && ($row=query($sql,$args)->fetch(PDO::FETCH_ASSOC))){
   if(!$socket)$socket=smtpConnect($s);
-  $claimed=query('UPDATE outbox SET delivered=-1 WHERE id=? AND delivered IS NULL',[$row['id']])->rowCount();
+  $identity=[$row['id'],$row['uid'],$row['created'],$row['body']];
+  $claimed=query('UPDATE outbox SET delivered=-1 WHERE id=? AND uid=? AND created=? AND body=? AND delivered IS NULL',$identity)->rowCount();
   if(!$claimed)continue;
   // A failure after claiming is deliberately not auto-retried; request a fresh code.
   smtpSend($socket,$s,$row);
-  query('UPDATE outbox SET delivered=? WHERE id=?',[time(),$row['id']]);
+  query('UPDATE outbox SET delivered=? WHERE id=? AND uid=? AND created=? AND body=? AND delivered=-1',[time(),...$identity]);
   $count++;
  }
  $uncertain=query('SELECT count(*) FROM outbox o JOIN users u ON u.id=o.uid WHERE lower(u.email)=? AND o.delivered=-1',[strtolower($s['recipient'])])->fetchColumn();
