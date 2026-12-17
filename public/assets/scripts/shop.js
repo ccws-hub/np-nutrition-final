@@ -136,7 +136,7 @@ if ("IntersectionObserver" in window) {
   });
   document
     .querySelectorAll(
-      ".npRail a,.moments a,.training h2,.heading h2,.categories a,.grid article,.directoryGrid a,.fields label,.line,.typeStrip a",
+      ".npRail a,.training h2,.heading h2,.categories a,.grid article,.directoryGrid a,.fields label,.line,.typeStrip a",
     )
     .forEach((el) => observer.observe(el));
 }
