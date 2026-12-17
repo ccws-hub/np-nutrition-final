@@ -4,7 +4,7 @@ header("Content-Security-Policy: default-src 'self'; base-uri 'none'; form-actio
 header('X-Robots-Tag: noindex, nofollow');
 header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
-$localPreview=in_array($_SERVER['REMOTE_ADDR']??'',['127.0.0.1','::1'],true);
+$localPreview=PHP_SAPI==='cli-server' && in_array($_SERVER['REMOTE_ADDR']??'',['127.0.0.1','::1'],true);
 // Public server preview: browsing only, never account or order mutations.
 if(!$localPreview && !in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD'],true)){
  http_response_code(403);exit('Shop-Vorschau: Bestellungen und Kontoaktionen sind noch nicht freigegeben.');
