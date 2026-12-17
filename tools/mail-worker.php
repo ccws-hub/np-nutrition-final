@@ -6,6 +6,10 @@ require $root.'/app/bootstrap.php';
 require $root.'/app/mail/smtp.php';
 if(!smtpReady()){fwrite(STDERR,"SMTP-Testkonfiguration fehlt oder ist unvollständig.\n");exit(1);}
 $s=serverSmtp();
+if(($argv[1]??'')==='--check'){
+ try{$socket=smtpConnect($s);smtpClose($socket);echo "SMTP TLS und Anmeldung erfolgreich. Keine Nachricht gesendet.\n";exit;}
+ catch(Throwable){fwrite(STDERR,"SMTP-Verbindung oder Anmeldung fehlgeschlagen.\n");exit(1);}
+}
 $path=$root.'/storage/preview.sqlite';
 if(!is_file($path)){fwrite(STDERR,"Testdatenbank fehlt. Zuerst Shop öffnen.\n");exit(1);}
 $db=new PDO('sqlite:'.$path);
