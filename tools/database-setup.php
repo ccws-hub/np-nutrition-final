@@ -21,8 +21,21 @@ try{
  $db=new PDO('mysql:host='.$c['host'].';port='.$c['port'].';dbname='.$c['name'].';charset=utf8mb4',$c['user'],$c['password'],[
  PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false,PDO::ATTR_TIMEOUT=>5]);
  echo "MariaDB Verbindung: OK\n";
+}catch(PDOException $e){
+ // Report only numeric error codes and fixed guidance, never raw exception text or secrets.
+ $native=(int)($e->errorInfo[1]??(is_numeric($e->getCode())?$e->getCode():0));
+ if(!$native&&preg_match('/SQLSTATE\[[A-Z0-9]{5}\]\s*\[(\d+)\]/',$e->getMessage(),$m))$native=(int)$m[1];
+ $hint=match($native){
+  1045,1698=>'Anmeldung abgelehnt: Benutzer, Passwort und erlaubten Verbindungs-Host in Plesk pruefen.',
+  1044,1142=>'Berechtigung fehlt: Datenbankbenutzer der richtigen Datenbank zuordnen.',
+  1049=>'Datenbankname nicht gefunden.',
+  2002,2003=>'Verbindung oder Unix-Socket nicht erreichbar. Bei localhost testweise 127.0.0.1 verwenden.',
+  2005=>'Datenbank-Hostname nicht aufloesbar.',
+  default=>'Datenbankserver und Benutzerzuordnung in Plesk pruefen.'
+ };
+ fwrite(STDERR,"MariaDB Verbindung: FEHLER | Treibercode: ".$native." | ".$hint."\n");exit(1);
 }catch(Throwable){
- fwrite(STDERR,"MariaDB Verbindung: FEHLER | Host, Datenbankname, Benutzer und Passwort pruefen.\n");exit(1);
+ fwrite(STDERR,"MariaDB Verbindung: FEHLER | Treiber oder Konfiguration pruefen.\n");exit(1);
 }
 $defs=[
  'np_meta'=>"CREATE TABLE np_meta (meta_key VARCHAR(64) PRIMARY KEY, meta_value VARCHAR(255) NOT NULL)",
