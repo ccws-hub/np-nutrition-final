@@ -10,11 +10,23 @@ $requestPath=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH);
 if(!$localPreview){
  define('NP_HOSTED_PREVIEW',true);
  if(!in_array($method,['GET','HEAD','POST'],true)){http_response_code(405);exit;}
- if($requestPath==='/stripe-webhook'){http_response_code(404);exit;}
  foreach($_GET as $value){if(!is_string($value)){http_response_code(400);exit;}}
 }
 require dirname(__DIR__).'/app/bootstrap.php';
 require dirname(__DIR__).'/app/payments/stripe.php';
+if(!$localPreview && $requestPath==='/stripe-webhook'){
+ // Stripe calls this endpoint directly without a browser session.
+ if($method!=='POST'||!in_array(strtolower((string)($_SERVER['HTTPS']??'')),['on','1'],true)){http_response_code(404);exit;}
+ define('NP_HOSTED_WEBHOOK',true);
+ if(paymentMode()!=='stripe-test'){http_response_code(404);exit;}
+ $raw=file_get_contents('php://input',false,null,0,1048577);
+ $signature=$_SERVER['HTTP_STRIPE_SIGNATURE']??'';
+ if(!is_string($raw)||strlen($raw)>1048576||!is_string($signature)||strlen($signature)>4096){http_response_code(400);exit;}
+ boot(false);
+ stripeTable();
+ http_response_code(stripeEvent($raw,$signature,stripeWebhookSecret()));
+ exit;
+}
 boot();
 $hostedTest=false;
 if(!$localPreview){
@@ -27,7 +39,7 @@ if(parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH)==='/stripe-webhook'){
  if(paymentMode()!=='stripe-test'||$_SERVER['REQUEST_METHOD']!=='POST'){http_response_code(404);exit;}
  session_write_close();
  stripeTable();
- http_response_code(stripeEvent(file_get_contents('php://input',false,null,0,1048577),$_SERVER['HTTP_STRIPE_SIGNATURE']??'',getenv('NP_STRIPE_WEBHOOK')));
+ http_response_code(stripeEvent(file_get_contents('php://input',false,null,0,1048577),$_SERVER['HTTP_STRIPE_SIGNATURE']??'',stripeWebhookSecret()));
  exit;
 }
 require dirname(__DIR__).'/app/catalog/navigation.php';
