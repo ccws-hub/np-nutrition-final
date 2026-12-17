@@ -1,0 +1,9 @@
+<footer class="npFooter"><div class="wrap">
+<div class="npFooterTop"><div><a class="logo" href="/" aria-label="NP Nutrition Startseite"><img src="/assets/brand/logo-white.png" alt="NP Nutrition"></a><p>Sporternährung für dein Training und deinen Alltag.</p></div><div class="npFooterBenefit"><strong>Versandkostenfrei ab <?=eur($config['free_from'])?></strong><span>Versand innerhalb Deutschlands</span></div><div class="npFooterBenefit"><strong>Dein NP-Konto</strong><a href="/?p=register">Konto erstellen <?=icon('arrow')?></a></div></div>
+<div class="npFooterGrid">
+<section><h3>Sortiment</h3><a href="/?p=shop">Alle Produkte</a><a href="/?p=shop&amp;premium=1">NP Premium</a><?php foreach(['protein','creatine','amino','gainer','snacks','vital'] as $k):?><a href="<?=categoryUrl($k)?>"><?=h($cats[$k])?></a><?php endforeach?></section>
+<section><h3>NP Nutrition · Service</h3><a href="/?p=account">Mein Konto</a><a href="/?p=saved">Merkzettel</a><a href="/?p=cart">Warenkorb</a><a href="/?p=help">Versand & Service</a><a href="/?p=forgot">Passwort vergessen</a></section>
+<section><h3>NP Community</h3><a href="/supplements">Supplements A–Z</a><a href="/#moment">Dein Moment</a><a href="https://npnutritionme.com/">NP Nutrition Hauptseite</a><p>Deutschland Filiale<br>Schildergasse 81<br>50667 Köln</p></section>
+<section><h3>Rechtliches</h3><a href="/?p=legal&amp;doc=imprint">Impressum</a><a href="/?p=legal&amp;doc=terms">AGB</a><a href="/?p=legal&amp;doc=privacy">Datenschutz</a><a href="/?p=legal&amp;doc=withdrawal">Widerruf</a></section>
+</div><div class="npFooterBottom"><div><span>© <?=date('Y')?> NP Nutrition</span><span>Made by Cloud Creative Webservices</span></div><div><span class="npPayment">Stripe · Kartenzahlung im Testmodus</span><span>Geschützter Testbetrieb</span></div></div>
+</div></footer>

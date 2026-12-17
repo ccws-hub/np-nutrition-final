@@ -1,28 +1,66 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/mfa.php';
 function adminHash():string {
  $path=dirname(__DIR__,2).'/storage/admin.hash';
  return is_file($path)?trim(file_get_contents($path)):'';
 }
+function adminCredentialKey():string {
+ $hash=adminHash();$mfa=adminMfaFingerprint();
+ if($hash===''||(defined('NP_HOSTED_PREVIEW')&&$mfa===''))return '';
+ return hash('sha256',$hash.':'.$mfa);
+}
 function adminAllowed():bool {
- return isset($_SESSION['adminUntil']) && $_SESSION['adminUntil']>time()
-  && adminHash()!=='' && hash_equals(hash('sha256',adminHash()),$_SESSION['adminKey']??'');
+ $key=adminCredentialKey();
+ return $key!==''&&isset($_SESSION['adminUntil'])&&$_SESSION['adminUntil']>time()
+  && (!defined('NP_HOSTED_PREVIEW')||hostedHttps())
+  && hash_equals($key,(string)($_SESSION['adminKey']??''));
+}
+function adminPending():bool {
+ $key=adminCredentialKey();
+ return $key!==''&&adminMfaFingerprint()!==''&&($_SESSION['adminPendingUntil']??0)>time()
+  && hash_equals($key,(string)($_SESSION['adminPendingKey']??''));
+}
+function adminFinish(string $key):never {
+ unset($_SESSION['adminPendingUntil'],$_SESSION['adminPendingKey']);
+ session_regenerate_id(true);
+ $_SESSION['adminUntil']=time()+1800;$_SESSION['adminKey']=$key;$_SESSION['token']=bin2hex(random_bytes(24));
+ go('admin');
 }
 function adminAction(string $action,string $sku):string{
+ if(defined('NP_HOSTED_PREVIEW')&&!hostedHttps())return 'HTTPS erforderlich.';
  if($action==='admin-login'){
-  $hash=adminHash();
-  if(!$hash||!password_verify((string)($_POST['password']??''),$hash)){usleep(450000);return 'Anmeldung fehlgeschlagen.';}
+  unset($_SESSION['adminUntil'],$_SESSION['adminKey'],$_SESSION['adminPendingUntil'],$_SESSION['adminPendingKey']);
+  if(!allowedRequest('admin-password-global',30)||!allowedRequest('admin-password-'.($_SERVER['REMOTE_ADDR']??'unknown'),10))return 'Zu viele Anmeldeversuche. Bitte später erneut versuchen.';
+  $hash=adminHash();$key=adminCredentialKey();$password=$_POST['password']??'';
+  if(!$hash||$key===''||!is_string($password)||strlen($password)>256||!password_verify($password,$hash)){usleep(450000);return 'Anmeldung fehlgeschlagen oder MFA nicht eingerichtet.';}
+  if(adminMfaFingerprint()==='')adminFinish($key); // Local CLI development only.
   session_regenerate_id(true);
-  $_SESSION['adminUntil']=time()+1800;
-  $_SESSION['adminKey']=hash('sha256',$hash);
-  $_SESSION['token']=bin2hex(random_bytes(24));
+  $_SESSION['adminPendingUntil']=time()+300;$_SESSION['adminPendingKey']=$key;$_SESSION['token']=bin2hex(random_bytes(24));
   go('admin');
+ }
+ if($action==='admin-verify'){
+  if(!adminPending())return 'Bitte erneut mit dem Passwort anmelden.';
+  if(!allowedRequest('admin-totp-global',20)||!allowedRequest('admin-totp-'.($_SERVER['REMOTE_ADDR']??'unknown'),8)){
+   unset($_SESSION['adminPendingUntil'],$_SESSION['adminPendingKey']);return 'Zu viele Codeversuche. Bitte später erneut anmelden.';
+  }
+  $code=$_POST['code']??'';$fingerprint=adminMfaFingerprint();$key=adminCredentialKey();
+  if(!is_string($code)||!hash_equals((string)$_SESSION['adminPendingKey'],$key)||!adminVerifyTotp(trim($code),$fingerprint)){usleep(350000);return 'Authenticator-Code ungültig, abgelaufen oder bereits verwendet.';}
+  adminFinish($key);
+ }
+ if($action==='admin-cancel'){
+  unset($_SESSION['adminPendingUntil'],$_SESSION['adminPendingKey']);go('admin');
  }
  if(!adminAllowed())return 'Bitte erneut anmelden.';
  if($action==='admin-exit'){
   unset($_SESSION['adminUntil'],$_SESSION['adminKey']);
   session_regenerate_id(true);
   go('home');
+ }
+ if($action==='review-moderate'){
+  $status=$_POST['status']??'';
+  if(!is_string($status)||!reviewModerate($sku,$status))return 'Bewertung nicht geändert.';
+  go('admin',['tab'=>'reviews']);
  }
  if($action==='inventory'){
   $price=trim($_POST['price']??'');
@@ -37,7 +75,12 @@ function adminAction(string $action,string $sku):string{
  if($action==='stage'){
   $to=$_POST['stage']??'';
   $from=['packed'=>'new','sent'=>'packed'][$to]??null;
-  if(!$from||!query('UPDATE fulfillment SET stage=? WHERE order_id=? AND stage=?',[$to,$sku,$from])->rowCount())return 'Status bereits geändert. Bitte neu laden.';
+  if(!$from||!atomicWrite(function()use($to,$sku,$from){
+   $uid=(int)query('SELECT uid FROM orders WHERE id=?',[$sku])->fetchColumn();
+   if(!$uid||!query('UPDATE fulfillment SET stage=? WHERE order_id=? AND stage=?',[$to,$sku,$from])->rowCount())return false;
+   if($to==='sent')dispatchMail($uid,(int)$sku);
+   return true;
+  }))return 'Status bereits geändert. Bitte neu laden.';
   go('admin',['tab'=>'orders']);
  }
  return 'Aktion nicht verfügbar.';

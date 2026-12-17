@@ -7,6 +7,10 @@ function favorite($key){
  $saved=isset($_SESSION['saved'][$key]);?>
 <form class="fav" method="post"><?php form('save',$key)?><button class="round" aria-label="<?=$saved?'Vom Merkzettel entfernen':'Merken'?>" aria-pressed="<?=$saved?'true':'false'?>"><?=icon('heart')?></button></form>
 <?php }
+function reviewStars(array $rs):void {
+ $n=(int)$rs['n'];$filled=$n?(int)round($rs['average']):0;
+ echo '<span class="reviewRating"><span class="reviewStars'.($n?'':' empty').'" aria-hidden="true">'.str_repeat('★',$filled).str_repeat('☆',5-$filled).'</span><span>'.($n?h(number_format($rs['average'],1,',','.')).' ('.$n.')':'Noch keine Bewertungen').($rs['tests']?' · Test':'').'</span></span>';
+}
 function cards($keys){
  global $items;
  echo '<div class="grid">';
@@ -15,6 +19,7 @@ function cards($keys){
 <article><a href="<?=productUrl($key)?>"><div class="pack"><img loading="lazy" src="/<?=h($x['image'])?>" alt="<?=h($x['name'])?>"></div>
 <small><?=h($x['brand'])?><?=str_starts_with($key,'premium-')?' Premium':''?></small>
 <h3><?=h($g['title'])?></h3><span class="muted"><?=h($x['option']?:$x['size'])?><?=count($v)>1?' · '.count($v).' Varianten':''?></span>
+<?php reviewStars(reviewStats(groupOf($key)))?>
 <b><?=eur($x['price'])?></b></a><?php favorite($key)?></article>
 <?php }echo '</div>';}
 ?>
@@ -31,6 +36,7 @@ function cards($keys){
 <main class="wrap"><?php if($error):?><p role="alert" class="alert"><?=h($error)?></p><?php endif;
 $template=match($page){
  'admin'=>'admin/dashboard',
+ 'legal'=>'shared/legal',
  'home'=>'home/index',
  'types'=>'catalog/directory',
  'shop','saved'=>'catalog/list',
@@ -41,4 +47,4 @@ $template=match($page){
  'account','register','login','help','verify','forgot','reset'=>'account/index'
 };
 require __DIR__.'/'.$template.'.php';?></main>
-<footer><div class="wrap row"><a class="logo" href="/"><img src="/assets/brand/logo-dark.png" alt="NP Nutrition"></a><a href="/supplements">Supplements A–Z</a><a href="/?p=shop">Sortiment</a><a href="/?p=account">Mein Konto</a><a href="/?p=help">Versand & Service</a><span>Lokale Vorschau · Entwurfspreise</span></div></footer></body></html>
+<?php require __DIR__.'/shared/footer.php';?></body></html>

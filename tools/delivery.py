@@ -34,6 +34,8 @@ def send_pending(db, smtp, sender, recipient):
         count += 1
 
 def main():
+    if (DB.parent.parent / 'config' / 'local.php').exists():
+        raise SystemExit('Hosted configuration detected; use tools/mail-worker.php instead.')
     if not DB.exists() or os.getenv('NP_SEND_TEST_MAIL') != 'yes':
         raise SystemExit('Testversand aus oder Datenbank fehlt.')
     settings = [os.getenv('NP_SMTP_'+k) for k in ('HOST','USER','PASSWORD','FROM','RECIPIENT')]

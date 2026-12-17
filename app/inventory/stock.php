@@ -3,6 +3,13 @@ declare(strict_types=1);
 
 function atomicWrite(callable $work){
  global $db;
+ if(mysqlDatabase()){
+  $db->beginTransaction();
+  try{
+   if((int)query('SELECT id FROM np_write_lock WHERE id=1 FOR UPDATE')->fetchColumn()!==1)throw new RuntimeException('Write lock missing');
+   $result=$work();$db->commit();return $result;
+  }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
+ }
  $db->exec('BEGIN IMMEDIATE');
  try{
   $result=$work();
@@ -15,6 +22,7 @@ function atomicWrite(callable $work){
 }
 
 function inventorySchema():void {
+ if(mysqlDatabase())return;
  mailSchema();
  global $db;
  $db->exec("CREATE TABLE IF NOT EXISTS inventory(
@@ -40,10 +48,10 @@ function inventoryLoad(array &$items):void {
   $rows=query('SELECT * FROM inventory')->fetchAll(PDO::FETCH_UNIQUE|PDO::FETCH_ASSOC);
  }
  foreach($rows as $id=>$r)if(isset($items[$id])){
-  $items[$id]['price']=$r['price'];
-  $items[$id]['stock']=$r['quantity']-$r['held'];
-  $items[$id]['held']=$r['held'];
-  $items[$id]['version']=$r['version'];
+  $items[$id]['price']=(int)$r['price'];
+  $items[$id]['stock']=(int)$r['quantity']-(int)$r['held'];
+  $items[$id]['held']=(int)$r['held'];
+  $items[$id]['version']=(int)$r['version'];
  }
 }
 
@@ -56,7 +64,7 @@ function reserveItems(int $uid,string $nonce,array $s):void {
  $json=json_encode($s,JSON_THROW_ON_ERROR);
  $old=query('SELECT * FROM reservations WHERE nonce=?',[$nonce])->fetch();
  if($old){
-  if($old['uid']===$uid && $old['summary']===$json && $old['state']==='held')return;
+  if((int)$old['uid']===$uid && $old['summary']===$json && $old['state']==='held')return;
   throw new DomainException('Bitte starte die Bestellung erneut.');
  }
  if(empty($s['lines']))throw new DomainException('Dein Warenkorb ist leer.');

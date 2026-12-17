@@ -15,11 +15,9 @@ while(($r=fgetcsv($f,0,';','"',''))!==false){
 }
 fclose($f);
 if(!$plan)throw new RuntimeException('Empty import');
-echo count($plan)." matched IDs. Only listed items will change in local SQLite.\n";
+echo count($plan)." matched IDs. Only listed items will change in the configured sandbox database.\n";
 if(($argv[2]??'')!=='--apply')exit("Dry run OK.\n");
-$path=dirname(__DIR__).'/storage/preview.sqlite';
-if(!is_file($path))throw new RuntimeException('Start the local shop first');
-$db=new PDO('sqlite:'.$path);
+boot(false);
 atomicWrite(function()use($plan){
  if(query('SELECT COUNT(*) FROM inventory WHERE held>0')->fetchColumn())throw new RuntimeException('Open reservations');
  foreach($plan as $sku=>[$price,$units]){

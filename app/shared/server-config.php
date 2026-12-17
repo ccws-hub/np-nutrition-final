@@ -25,6 +25,23 @@ function serverSmtp():array {
  $s=serverSettings()['smtp']??[];
  return is_array($s)?$s:[];
 }
+function hostedOrigin():string {
+ $origin=serverSettings()['origin']??'https://shop.aharimani.de';
+ return is_string($origin)&&preg_match('~^https://(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$~D',$origin)?strtolower($origin):'';
+}
+function smtpAddress(string $address):bool {
+ return filter_var($address,FILTER_VALIDATE_EMAIL)!==false&&preg_match('/^[a-zA-Z0-9._+%-]+@[a-zA-Z0-9.-]+$/D',$address)===1;
+}
+function smtpRecipients(array $s):array {
+ $primary=$s['recipient']??null;$extra=$s['recipients']??[];
+ if(!is_string($primary)||!smtpAddress($primary)||!is_array($extra)||count($extra)>20)return [];
+ $all=[$primary];
+ foreach($extra as $email){if(!is_string($email)||!smtpAddress($email))return [];$all[]=$email;}
+ return array_values(array_unique(array_map('strtolower',$all)));
+}
+function smtpAllowedRecipient(string $email):bool {
+ return in_array(strtolower($email),smtpRecipients(serverSmtp()),true);
+}
 function smtpReady():bool {
  $s=serverSmtp();
  if(($s['enabled']??false)!==true)return false;
@@ -33,7 +50,7 @@ function smtpReady():bool {
  }
  return preg_match('/^[a-zA-Z0-9.-]+$/D',$s['host'])===1
   && in_array($s['port']??null,[465,587],true)
-  && filter_var($s['from'],FILTER_VALIDATE_EMAIL)!==false
-  && filter_var($s['recipient'],FILTER_VALIDATE_EMAIL)!==false
+  && smtpAddress($s['from'])
+  && smtpRecipients($s)!==[]
   && function_exists('stream_socket_client') && extension_loaded('openssl');
 }

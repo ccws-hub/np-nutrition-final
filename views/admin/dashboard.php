@@ -1,12 +1,16 @@
 <?php if(!adminAllowed()):?>
 <section class="split account"><div class="portrait"><img src="/assets/campaigns/training.jpg" alt=""></div>
 <div class="detail"><small>NP Nutrition · Testbetrieb</small><h1>Verwaltung</h1>
-<?php if(adminHash()):?>
+<?php if(adminPending()):?>
+<form method="post" class="fields"><?php form('admin-verify')?><label>Authenticator-Code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="btn">Code bestätigen</button></form>
+<form method="post"><?php form('admin-cancel')?><button class="payLink">Zurück zur Anmeldung</button></form>
+<?php elseif(adminHash()&&(!defined('NP_HOSTED_PREVIEW')||adminMfaFingerprint()!=='')):?>
 <form method="post" class="fields"><?php form('admin-login')?><label>Admin-Passwort<input type="password" name="password" autocomplete="current-password" required></label><button class="btn">Anmelden</button></form>
-<?php else:?><p>Lokalen Zugang zuerst im Projektordner mit <code>php tools/admin.php</code> einrichten.</p><?php endif?></div></section>
+<?php else:?><p>Admin-Zugang und Authenticator müssen zuerst durch den Betreiber eingerichtet werden.</p><?php endif?></div></section>
 <?php return;endif;
 $compare=($_GET['tab']??'')==='compare';
 $orders=($_GET['tab']??'')==='orders';
+$reviews=($_GET['tab']??'')==='reviews';
 $filter=$_GET['stock']??'all';
 $find=trim($_GET['find']??'');
 $stats=query('SELECT count(*) variants,sum(quantity-held) units,sum(held) held,sum(quantity=held) empty FROM inventory')->fetch();
@@ -18,8 +22,9 @@ $stats=query('SELECT count(*) variants,sum(quantity-held) units,sum(held) held,s
 <?php foreach(['Varianten'=>$stats['variants'],'Frei verfügbar'=>$stats['units'],'Reserviert'=>$stats['held'],'Ohne Bestand'=>$stats['empty'],'Testbestellungen'=>query('SELECT count(*) FROM orders')->fetchColumn()] as $label=>$value):?>
 <div><small><?=$label?></small><strong><?=number_format($value,0,',','.')?></strong></div>
 <?php endforeach?></div>
-<div class="chips"><a class="<?=$orders||$compare?'':'chosen'?>" href="/?p=admin">Produkte & Lager</a><a class="<?=$orders?'chosen':''?>" href="/?p=admin&amp;tab=orders">Bestellungen</a><a class="<?=$compare?'chosen':''?>" href="/?p=admin&amp;tab=compare">Systemcheck</a></div>
+<div class="chips"><a class="<?=$orders||$compare||$reviews?'':'chosen'?>" href="/?p=admin">Produkte & Lager</a><a class="<?=$orders?'chosen':''?>" href="/?p=admin&amp;tab=orders">Bestellungen</a><a class="<?=$reviews?'chosen':''?>" href="/?p=admin&amp;tab=reviews">Bewertungen</a><a class="<?=$compare?'chosen':''?>" href="/?p=admin&amp;tab=compare">Systemcheck</a></div>
 <?php if($compare){require __DIR__.'/comparison.php';echo '</section>';return;}?>
+<?php if($reviews){require __DIR__.'/reviews.php';echo '</section>';return;}?>
 <?php if(!$orders):?>
 <form class="filterBar" method="get"><input type="hidden" name="p" value="admin"><input aria-label="Artikel suchen" type="search" name="find" placeholder="Produkt, Sorte oder Artikel-ID" value="<?=h($find)?>">
 <select name="stock" aria-label="Bestand"><?php foreach(['all'=>'Alle Artikel','low'=>'Bis 5 Stück','empty'=>'Ausverkauft','held'=>'Reserviert'] as $k=>$label):?><option value="<?=$k?>" <?=$filter===$k?'selected':''?>><?=$label?></option><?php endforeach?></select>

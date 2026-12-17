@@ -73,7 +73,7 @@ try{
   $db->commit();
   echo "MariaDB Tabellen: ".count($defs)." erstellt\n";
  }else{
-  $missing=array_diff(array_keys($defs),$tables);$extra=array_diff($tables,array_keys($defs));
+  $missing=array_diff(array_keys($defs),$tables);$extra=array_diff($tables,array_keys($defs),['reviews']);
   if($missing||$extra||$db->query("SELECT meta_value FROM np_meta WHERE meta_key='schema'")->fetchColumn()!=='np-sandbox-v1'){
    fwrite(STDERR,"Zieldatenbank nicht leer oder fremdes/unvollstaendiges Schema. Keine Aenderung. Separate leere Datenbank verwenden.\n");exit(2);
   }
@@ -83,7 +83,7 @@ try{
   echo $table.': '.$db->query('SELECT COUNT(*) FROM '.$table)->fetchColumn().PHP_EOL;
  }
  echo "MariaDB Schema: OK | Testbestand, keine Istbestaende\n";
- echo "Shop-Anbindung: noch SQLite | Keine Umschaltung, keine Kundendatenmigration\n";
+ echo 'Shop-Anbindung laut Konfiguration: '.(($c['driver']??'sqlite')==='mysql'?'MariaDB':'SQLite').' | Keine Umschaltung, keine Kundendatenmigration'.PHP_EOL;
 }catch(Throwable){
  if($db->inTransaction())$db->rollBack();
  fwrite(STDERR,"MariaDB Schema: FEHLER | Berechtigungen, Schema und Serverprotokoll pruefen. Keine automatische Loeschung oder Ueberschreibung.\n");exit(1);

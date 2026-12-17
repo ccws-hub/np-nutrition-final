@@ -12,6 +12,7 @@ function statusLine(string $label,bool $ok,string $detail='',bool $required=true
 echo "NP Nutrition | Plesk Sandbox | Keine echten Zahlungen".PHP_EOL;
 statusLine('PHP',PHP_VERSION_ID>=80400,PHP_VERSION);
 statusLine('PDO SQLite',extension_loaded('pdo_sqlite'));
+ statusLine('PDO MySQL',extension_loaded('pdo_mysql'),'',false);
 statusLine('OpenSSL',extension_loaded('openssl'));
 if(!extension_loaded('pdo_sqlite')||!extension_loaded('openssl'))exit(1);
 try{
@@ -25,8 +26,8 @@ try{
  define('NP_HOSTED_WORKER',true);
  boot(false);
  stripeTable();
- $integrity=query('PRAGMA quick_check')->fetchColumn();
- statusLine('SQLite Datenbank',$integrity==='ok');
+ $integrity=mysqlDatabase()?(query('SELECT 1')->fetchColumn()==1?'ok':'fail'):query('PRAGMA quick_check')->fetchColumn();
+ statusLine(mysqlDatabase()?'MariaDB Datenbank':'SQLite Datenbank',$integrity==='ok');
  statusLine('Privater Speicher',is_writable($root.'/storage'));
  $tables=['users','identities','orders','outbox','inventory','reservations','fulfillment','attempts'];
  foreach($tables as $table){
@@ -59,9 +60,14 @@ try{
   statusLine('stripe.webhook',is_string($stripe['webhook']??null)&&preg_match('/^whsec_[a-zA-Z0-9]+$/D',$stripe['webhook'])===1,'Signing Secret',false);
  }
  statusLine('SMTP Konfiguration',smtpReady(),'Zustellung separat testen',false);
+ echo 'Freigegebene Testpostfaecher: '.count(smtpRecipients(serverSmtp())).PHP_EOL;
+ statusLine('Shop Origin',hostedOrigin()!=='','HTTPS Domain',false);
+ statusLine('Testcode-Datei',is_readable($root.'/storage/hosted-test.hash'),'Kein Code ausgegeben',false);
  statusLine('Stripe Sandbox Konfiguration',paymentMode()==='stripe-test','Webhook und Testzahlung separat testen',false);
  statusLine('Admin Testzugang',adminHash()!=='','',false);
- echo "Datenbank: storage/preview.sqlite | Keine Produktionsdaten".PHP_EOL;
+ statusLine('Admin MFA',adminMfaFingerprint()!=='','',false);
+ statusLine('Bewertungen Schema',reviewsReady(),'tools/reviews-setup.php',false);
+ echo 'Datenbank: '.(mysqlDatabase()?'MariaDB':'storage/preview.sqlite').' | Keine Produktionsdaten'.PHP_EOL;
 }catch(Throwable $e){
  statusLine('Serverpruefung',false,'Syntax, Dateirechte oder Konfiguration prüfen; Serverprotokoll ansehen.');
 }

@@ -50,9 +50,10 @@ function smtpConnect(array $s){
   return $socket;
  }catch(Throwable $e){fclose($socket);throw $e;}
 }
+class SmtpUncertainDelivery extends RuntimeException {}
 function smtpSend($socket,array $s,array $row):void {
- $from=$s['from'];$to=$s['recipient'];
- if(strtolower($row['email'])!==strtolower($to)||!preg_match('/^[a-zA-Z0-9._+%-]+@[a-zA-Z0-9.-]+$/D',$from)||!preg_match('/^[a-zA-Z0-9._+%-]+@[a-zA-Z0-9.-]+$/D',$to))throw new RuntimeException('Recipient not allowed');
+ $from=$s['from'];$to=strtolower($row['email']);
+ if(!smtpAddress($from)||!in_array($to,smtpRecipients($s),true))throw new RuntimeException('Recipient not allowed');
  smtpCommand($socket,'MAIL FROM:<'.$from.'>',[250]);
  smtpCommand($socket,'RCPT TO:<'.$to.'>',[250,251]);
  smtpCommand($socket,'DATA',[354]);
@@ -60,8 +61,9 @@ function smtpSend($socket,array $s,array $row):void {
  $id='<np-test-'.$row['created'].'-'.$row['id'].'@'.substr(strrchr($from,'@'),1).'>';
  $body=chunk_split(base64_encode($row['body']),76,"\r\n");
  $message="From: NP Nutrition <".$from.">\r\nTo: <".$to.">\r\nSubject: ".$subject."\r\nDate: ".gmdate('D, d M Y H:i:s',$row['created'])." +0000\r\nMessage-ID: ".$id."\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n".$body;
- smtpWrite($socket,$message.".\r\n");
- smtpReply($socket,[250]);
+ // Once DATA is transmitted, a lost reply must not cause an automatic duplicate.
+ try{smtpWrite($socket,$message.".\r\n");smtpReply($socket,[250]);}
+ catch(Throwable $e){throw new SmtpUncertainDelivery('SMTP handoff uncertain');}
 }
 function smtpClose($socket):void {
  try{smtpCommand($socket,'QUIT',[221]);}catch(Throwable){}

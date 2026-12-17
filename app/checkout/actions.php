@@ -2,9 +2,11 @@
 declare(strict_types=1);
 function handle(){
  global $config,$user,$page,$db;
- if(!hash_equals($_SESSION['token'],(string)($_POST['token']??''))){http_response_code(403);exit('Seite bitte neu laden.');}
- $id=(string)($_POST['id']??'');$action=$_POST['action']??'';
+ if(!is_string($_POST['token']??null)||!hash_equals($_SESSION['token'],$_POST['token'])){http_response_code(403);exit('Seite bitte neu laden.');}
+ if(!is_string($_POST['action']??null)||!is_string($_POST['id']??null))return 'Ungültige Anfrage.';
+ $id=$_POST['id'];$action=$_POST['action'];
  if($page==='admin')return adminAction($action,$id);
+ if($page==='product'&&$action==='review')return $user?reviewSubmit((int)$user['id'],(string)($_GET['id']??'')):'Bitte melde dich zuerst an.';
  if($action==='logout'){
   if(defined('NP_HOSTED_TEST')){
    $until=$_SESSION['hostedTestUntil'];$key=$_SESSION['hostedTestKey'];

@@ -11,7 +11,7 @@ function stripeWebhookSecret():string {
  return hostedStripeContext()?(string)(serverStripe()['webhook']??''):(string)getenv('NP_STRIPE_WEBHOOK');
 }
 function stripeOrigin():string {
- return hostedStripeContext()?'https://shop.aharimani.de':(string)getenv('NP_ORIGIN');
+ return hostedStripeContext()?hostedOrigin():(string)getenv('NP_ORIGIN');
 }
 function paymentMode():string {
  if(hostedStripeContext()){
@@ -21,9 +21,10 @@ function paymentMode():string {
  if($mode==='simulation')return $mode;
  return $mode==='stripe-test' && preg_match('/^sk_test_[a-zA-Z0-9]+$/D',stripeKey())
   && preg_match('/^whsec_[a-zA-Z0-9]+$/D',stripeWebhookSecret())
-  && (hostedStripeContext()||preg_match('~^http://127[.]0[.]0[.]1:[0-9]{2,5}$~D',stripeOrigin()))?'stripe-test':'disabled';
+  && (hostedStripeContext()?hostedOrigin()!=='':preg_match('~^http://127[.]0[.]0[.]1:[0-9]{2,5}$~D',stripeOrigin()))?'stripe-test':'disabled';
 }
 function stripeTable():void {
+ if(mysqlDatabase())return;
  query('CREATE TABLE IF NOT EXISTS attempts(nonce TEXT PRIMARY KEY, uid INTEGER NOT NULL, summary TEXT NOT NULL, sid TEXT UNIQUE)');
 }
 function stripeApi(string $path, array $params=[],string $key=''):array {

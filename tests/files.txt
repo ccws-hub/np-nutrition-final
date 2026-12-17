@@ -2,6 +2,12 @@ README.md
 admin.command
 app/accounts/security.php
 app/admin/access.php
+app/admin/mfa.php
+app/shared/database.php
+tools/admin-mfa.php
+tools/database-verify.php
+tests/admin-mfa.php
+tools/database-lock.php
 app/bootstrap.php
 app/catalog/navigation.php
 app/catalog/products.php
@@ -383,3 +389,9 @@ app/mail/smtp.php
 tools/mail-worker.php
 tools/hosted-check.php
 tools/database-setup.php
+app/catalog/reviews.php
+views/catalog/reviews.php
+views/admin/reviews.php
+views/shared/footer.php
+views/shared/legal.php
+tools/reviews-setup.php

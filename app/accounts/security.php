@@ -1,15 +1,21 @@
 <?php
 declare(strict_types=1);
 function accountSchema():void {
+ if(!mysqlDatabase()){
  query('CREATE TABLE IF NOT EXISTS identities(uid INTEGER PRIMARY KEY, verified INTEGER DEFAULT 0, revision INTEGER DEFAULT 1)');
  query('CREATE TABLE IF NOT EXISTS codes(uid INTEGER, purpose TEXT, digest TEXT, issued INTEGER, attempts INTEGER, PRIMARY KEY(uid,purpose))');
  query('CREATE TABLE IF NOT EXISTS limits(bucket TEXT PRIMARY KEY, started INTEGER, hits INTEGER)');
+ }
  query("DELETE FROM outbox WHERE kind IN ('verify','reset') AND created<?",[time()-900]);
  query('DELETE FROM codes WHERE issued<?',[time()-900]);
  query('DELETE FROM limits WHERE started<?',[time()-900]);
 }
 function allowedRequest(string $key,int $limit):bool {
  $bucket=hash('sha256',$key);
+ if(mysqlDatabase())return atomicWrite(function()use($bucket,$limit){
+  query('INSERT INTO limits VALUES(?,?,1) ON DUPLICATE KEY UPDATE hits=hits+1',[$bucket,time()]);
+  return (int)query('SELECT hits FROM limits WHERE bucket=?',[$bucket])->fetchColumn()<=$limit;
+ });
  $st=query('INSERT INTO limits VALUES(?,?,1) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits',[$bucket,time()]);
  return (int)$st->fetchColumn()<=$limit;
 }
@@ -32,7 +38,7 @@ function acceptCode(int $uid,string $purpose,string $code):bool {
  return true;
 }
 function beginAccount(int $uid,int $revision):never {
- unset($_SESSION['adminUntil'],$_SESSION['adminKey'],$_SESSION['pending'],$_SESSION['resetUser']);
+ unset($_SESSION['adminUntil'],$_SESSION['adminKey'],$_SESSION['adminPendingUntil'],$_SESSION['adminPendingKey'],$_SESSION['pending'],$_SESSION['resetUser']);
  session_regenerate_id(true);
  $_SESSION['uid']=$uid;
  $_SESSION['revision']=$revision;
@@ -55,8 +61,9 @@ function accountAction(string $action):string {
   }
   $revision=atomicWrite(function()use($uid,$code){
    if(!acceptCode($uid,'verify',$code))return 0;
-   query('UPDATE identities SET verified=1 WHERE uid=?',[$uid]);
-   return query('SELECT revision FROM identities WHERE uid=?',[$uid])->fetchColumn();
+   $changed=query('UPDATE identities SET verified=1 WHERE uid=? AND verified=0',[$uid])->rowCount();
+   if($changed)welcomeMail($uid);
+   return (int)query('SELECT revision FROM identities WHERE uid=?',[$uid])->fetchColumn();
   });
   if(!$revision)return $invalid;
   beginAccount($uid,$revision);
@@ -68,6 +75,7 @@ function accountAction(string $action):string {
    if(!$uid||!acceptCode($uid,'reset',$code))return false;
    query('UPDATE users SET hash=? WHERE id=?',[password_hash($pass,PASSWORD_DEFAULT),$uid]);
    query('UPDATE identities SET revision=revision+1,verified=1 WHERE uid=?',[$uid]);
+   passwordChangedMail($uid);
    return true;
   });
   if(!$ok)return $invalid;
@@ -91,7 +99,7 @@ function accountAction(string $action):string {
  if(!$validPassword)return 'Bitte 12 bis 72 Byte für dein Passwort verwenden.';
  if(!allowedRequest('auth-'.$email,15))return 'Zu viele Versuche. Bitte warte 15 Minuten.';
  if($action==='register'){
-  if(defined('NP_HOSTED_TEST')&&smtpReady()&&$email!==strtolower(serverSmtp()['recipient']))return 'Verwende bitte das für den Testversand eingerichtete Postfach.';
+  if(defined('NP_HOSTED_TEST')&&smtpReady()&&!smtpAllowedRecipient($email))return 'Verwende bitte das für den Testversand eingerichtete Postfach.';
   $name=trim((string)($_POST['name']??''));
   if(!$name||strlen($name)>80)return 'Bitte gib deinen Vornamen an.';
   if(!query('INSERT OR IGNORE INTO users(email,name,hash) VALUES(?,?,?)',[$email,$name,password_hash($pass,PASSWORD_DEFAULT)])->rowCount())return 'Registrierung fehlgeschlagen. Falls du schon ein Konto hast, melde dich an.';
@@ -106,5 +114,5 @@ function accountAction(string $action):string {
   });
   go('verify',$next);
  }
- beginAccount($row['id'],$row['revision']);
+ beginAccount((int)$row['id'],(int)$row['revision']);
 }

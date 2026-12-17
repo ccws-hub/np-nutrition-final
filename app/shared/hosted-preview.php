@@ -15,7 +15,8 @@ function hostedTestAllowed():bool {
   && $_SESSION['hostedTestUntil']>time()
   && hash_equals($hash,(string)$_SESSION['hostedTestKey']);
  if(!$ok && isset($_SESSION['hostedTestUntil'])){
-  $_SESSION=['cart'=>[],'saved'=>[],'token'=>bin2hex(random_bytes(24)),'uid'=>0];
+  $admin=array_intersect_key($_SESSION,array_flip(['adminUntil','adminKey','adminPendingUntil','adminPendingKey']));
+  $_SESSION=$admin+['cart'=>[],'saved'=>[],'token'=>bin2hex(random_bytes(24)),'uid'=>0];
   session_regenerate_id(true);
  }
  return $ok;
@@ -32,6 +33,7 @@ function hostedTestPage():never {
    http_response_code(403);exit('Testzugang nicht verfügbar. Bitte Seite neu laden.');
   }
   $code=$_POST['access']??'';
+  if(is_string($code))$code=strtolower(trim($code));
   if(is_string($code) && preg_match('/^[a-f0-9]{48}$/D',$code) && hash_equals($hash,hash('sha256',$code))){
    session_regenerate_id(true);
    $_SESSION['hostedTestUntil']=time()+3600;
@@ -40,12 +42,12 @@ function hostedTestPage():never {
    go('home');
   }
   usleep(300000);
-  $error='Testcode ungültig.';
+  $error='Testcode ungültig. Verwende den neuesten 48-stelligen Code aus der einmaligen CLI-Ausgabe, ohne weitere Zeichen.';
   http_response_code(403);
  }
  ?>
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NP Nutrition · Testzugang</title><link rel="stylesheet" href="/assets/styles/shop.css"><link rel="stylesheet" href="/assets/styles/typography.css"></head><body><main class="wrap"><h1>Geschützter Shop-Test</h1><p>Nur für autorisierte Tester. Bitte ausschließlich fiktive Kundendaten verwenden. Keine echten Zahlungen und kein Versand.</p><?php if($error):?><p role="alert"><?=h($error)?></p><?php endif?>
-<?php if($hash!==''):?><form method="post" class="fields"><input type="hidden" name="token" value="<?=h($_SESSION['token'])?>"><label>Testcode<input type="password" name="access" autocomplete="off" maxlength="48" required></label><button class="btn">Testzugang öffnen</button></form><?php else:?><p>Der Testzugang wurde noch nicht eingerichtet.</p><?php endif?><p><a href="/">Zur Startseite</a></p></main></body></html>
+<?php if($hash!==''):?><form method="post" class="fields"><input type="hidden" name="token" value="<?=h($_SESSION['token'])?>"><label>Testcode<input type="password" name="access" autocomplete="off" maxlength="128" required></label><button class="btn">Testzugang öffnen</button></form><?php else:?><p>Der Testzugang wurde noch nicht eingerichtet.</p><?php endif?><p><a href="/">Zur Startseite</a></p></main></body></html>
 <?php
  exit;
 }

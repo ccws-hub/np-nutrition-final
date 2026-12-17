@@ -53,13 +53,15 @@ $type=$_GET['type']??'';
 if(!isset($families[$_GET['cat']??''][$type]))$type='';
 if(isset($_GET['cat'])&&!isset($paths[$_GET['cat']]))unset($_GET['cat']);
 $user=query('SELECT u.id,u.name,u.email,i.revision FROM users u JOIN identities i ON u.id=i.uid WHERE u.id=? AND i.verified=1',[$_SESSION['uid']])->fetch(PDO::FETCH_ASSOC);
-if($_SESSION['uid']&&(!$user||($user['revision']!==($_SESSION['revision']??null)))){
+if($_SESSION['uid']&&(!$user||((int)$user['revision']!==($_SESSION['revision']??null)))){
  $_SESSION=[];session_destroy();go('login');
 }
-$pages=['verify'=>'E-Mail bestätigen','forgot'=>'Passwort vergessen','reset'=>'Neues Passwort','document'=>'Testbeleg','admin'=>'Verwaltung','home'=>'Startseite','types'=>'Supplement-Arten','shop'=>'Sortiment','product'=>'Produkt','login'=>'Anmelden','register'=>'Konto erstellen','account'=>'Mein Konto','cart'=>'Warenkorb','checkout'=>'Kasse','payment'=>'Zahlung prüfen','receipt'=>'Zahlungsbestätigung','result'=>'Zahlungsstatus','saved'=>'Merkzettel','help'=>'Versand & Service'];
+$pages=['verify'=>'E-Mail bestätigen','forgot'=>'Passwort vergessen','reset'=>'Neues Passwort','document'=>'Testbeleg','admin'=>'Verwaltung','home'=>'Startseite','legal'=>'Rechtliche Informationen','types'=>'Supplement-Arten','shop'=>'Sortiment','product'=>'Produkt','login'=>'Anmelden','register'=>'Konto erstellen','account'=>'Mein Konto','cart'=>'Warenkorb','checkout'=>'Kasse','payment'=>'Zahlung prüfen','receipt'=>'Zahlungsbestätigung','result'=>'Zahlungsstatus','saved'=>'Merkzettel','help'=>'Versand & Service'];
 $page=$_GET['p']??'home';
-if(!$localPreview && !$hostedTest){
- if(!in_array($page,['home','types','shop','product','help','cart','saved'],true)){
+// Admin has its own password + authenticator gate; no customer preview code required.
+if(!$localPreview && $page==='admin' && !hostedHttps()){http_response_code(403);exit('HTTPS erforderlich.');}
+if(!$localPreview && !$hostedTest && $page!=='admin'){
+ if(!in_array($page,['home','types','shop','product','help','cart','saved','legal'],true)){
   if($method==='GET'||$method==='HEAD')go('hosted-test');
   http_response_code(403);exit('Geschützter Testzugang erforderlich.');
  }

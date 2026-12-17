@@ -30,4 +30,4 @@ $slug=$config['picks'][$idx];?>
 <?php endforeach?>
 </section>
 <div class="row heading"><h2>Unser Sortiment</h2><a href="/?p=shop">Alle Produkte <?=icon('arrow')?></a></div>
-<?php cards(array_values(array_unique(array_merge(array_map(fn($slug)=>'premium-'.$slug,$config['picks']),['source-16826','source-14876','source-15637','source-15652','source-15649','source-15610']))));?>
+<?php cards(array_map(fn($slug)=>'premium-'.$slug,$config['picks']));?>
