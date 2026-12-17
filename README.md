@@ -2,6 +2,18 @@
 
 Lokale Shopvorschau. Die Oberfläche bleibt deutsch. Alle Datei- und Ordnernamen sind englisch.
 
+## Geschützter Test auf Plesk
+
+Nur `public` als Dokumentenstamm setzen; PHP 8.4 mit PDO SQLite und OpenSSL, HTTPS mit gültigem Zertifikat und beschreibbares privates `storage` sind Voraussetzung. Der öffentliche Katalog, Warenkorb und Merkzettel sind nutzbar; Gastaktionen verändern ausschließlich die eigene Sitzung. Kundenkonten, Verwaltung und Kaufabschluss bleiben ohne Testzugang gesperrt.
+
+1. Als Subscription-Systembenutzer einmalig `php tools/hosted-test.php` ausführen (in Plesk auch als manuelle PHP-Aufgabe möglich). Den generierten Testcode privat sichern, nicht in Git, E-Mail oder Chat kopieren.
+2. Unter `/?p=hosted-test` über HTTPS mit dem Code anmelden. Die Test-Sitzung läuft nach 60 Minuten ab.
+3. Nur fiktive Konten und Adressen nutzen. Verifizierungscodes aus `php tools/mail.php` lesen. Mit `php tools/admin.php` separat einen Admin-Testzugang anlegen.
+4. Eine simulierte Bestellung, den PDF-Testbeleg, das Konto und die Lageränderung prüfen. Hosted Test verwendet ausschließlich Simulation; Stripe-Webhooks sind serverseitig gesperrt. Kein automatischer Mailversand, keine echte Zahlung, keine Lieferaufträge.
+5. Mit `php tools/hosted-test.php --disable` den Testzugang und alle Test-Sitzungen sperren; `--reset` ersetzt den Code. Die lokale Testdatenbank ist keine Produktionsdatenbank.
+
+`php tests/paths.php` prüft die PHP-Voraussetzungen und die Dateistruktur. Keine echten Kundendaten in dieser Installation erfassen. Vor Produktion sind separate geprüfte Bestände, rechtliche Angaben, Mailtransport, Stripe-Live-Integration und Sicherheitstests erforderlich.
+
 ## Auf dem Mac starten
 
 1. ZIP vollständig entpacken. Den Ordner np-shop-2.9.1 zusammenlassen. Der übergeordnete Ordner darf Leerzeichen enthalten.
