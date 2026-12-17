@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-17",
+  "products": {},
+  "counts": {"orders": 0, "invoices": 0},
+  "checks": {
+    "accounts": false, "shop": false, "accountMail": true,
+    "orderMail": false, "seller": true, "invoiceDownload": true,
+    "stripeTest": false, "stripe": false, "webhook": false, "adminMfa": true
+  }
+}

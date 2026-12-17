@@ -1,0 +1,67 @@
+<?php
+// Additional product types. Numeric keys refer to the original source IDs.
+return [
+ 'protein'=>[
+  'protein-80-plus'=>['Protein 80 Plus',16648],
+ ],
+ 'amino'=>['amino-komplexe'=>['Amino-Komplexe',16684,15591]],
+ 'creatine'=>['monohydrat'=>['Kreatin Monohydrat','premium-creatine-natural-500',16679,14876,13939]],
+ 'gainer'=>[
+  'weight-gainer'=>['Weight Gainer','premium-gainer',15339,12629],
+  'mass-gainer'=>['Mass Gainer',16802,16761,16635],
+  'isogainz'=>['Isogainz',16765]
+ ],
+ 'snacks'=>['pancakes-waffeln'=>['Pancakes & Waffeln',16088]],
+ 'preworkout'=>[
+  'booster'=>['Pre-Workout Booster',16128,16818,16656,16644,16631],
+  'pump'=>['Pump Booster',16124,16735,16660,16652],
+  'taurin'=>['Taurin',15652],
+  'koffein'=>['Koffein',15607],
+  'doom-caps'=>['DOOM Caps',12643]
+ ],
+ 'carbs'=>['reis'=>['Reispulver','rice',12585],'instant-rice-meal'=>['Instant Rice Meal',12585]],
+ 'definition'=>['carnitin'=>['L-Carnitin',16854,16850,16846,15643],'thermo'=>['Thermo',14878,16694,16884]],
+ 'electrolytes'=>['elektrolytpulver'=>['Elektrolytpulver',16879]],
+ 'vital'=>[
+  'magnesium'=>['Magnesium','premium-magnesium-natural-500',16904,16899,16875,13897,12170,13250,13213,12649],
+  'magnesiumcitrat'=>['Magnesiumcitrat','premium-magnesium-natural-500',16875,13897,13213,12649],
+  'omega-3'=>['Omega-3','omega',16858,12188,13209,12360],
+  'kollagen'=>['Kollagen','premium-collagen-natural-500',16889,16826,15713,15619,15616,12653],
+  'ashwagandha'=>['Ashwagandha','premium-ashwagandha-natural-500',16822,15595,12214],
+  'multivitamin'=>['Multivitamine',16834,16752,16690,15649,13256],
+  'vitamin-d3-k2'=>['Vitamin D3 + K2',12185,13256],
+  'vitamin-c'=>['Vitamin C',16757,12179],
+  'vitamin-b'=>['B-Vitamine',12182,16908,16904,16899,16875],
+  'eisen'=>['Eisen',12179],
+  'zink'=>['Zink',12678,16698],
+  'calcium'=>['Calcium',13250],
+  'zmb'=>['ZMB',16702],
+  'msm'=>['MSM','premium-msm-natural-1000'],
+  'melatonin'=>['Melatonin',16871,13942,13221],
+  'coenzym-q10'=>['Coenzym Q10',16731,13190],
+  'kurkuma'=>['Kurkuma & Curcumin','premium-turmeric-natural-500',13230],
+  'chlorella'=>['Chlorella','premium-chlorella-natural-500'],
+  'ginseng'=>['Ginseng',16838],
+  'ingwer'=>['Ingwer',16744],
+  'rote-bete'=>['Rote Bete',16740],
+  'gruentee'=>['Grüntee',13246],
+  'opc'=>['OPC',16718],
+  'berberin'=>['Berberin',16894],
+  'probiotika'=>['Probiotika',16862],
+  'digestion'=>['Digestion Formula',16830],
+  'glycin'=>['Glycin',16908],
+  'tryptophan'=>['L-Tryptophan',16727],
+  'gaba'=>['GABA',16722],
+  'glutathion'=>['Glutathion',15646],
+  'nac'=>['NAC',16842],
+  'ala'=>['Alpha-Liponsäure',13915],
+  'testo'=>['Testo-Komplexe',16706,15634],
+  'hair-plus'=>['Hair Plus',12211,13217],
+  'joint-vital'=>['Joint Vital',12194],
+  'sleep-dip'=>['Sleep Dip',13894],
+  'immonol'=>['Immonol Vital',12173],
+  'genetik'=>['Genetik',15717],
+  'gda'=>['GDA Health',12357],
+  'active-mind'=>['Active Mind',12354]
+ ]
+];

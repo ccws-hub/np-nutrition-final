@@ -1,0 +1,21 @@
+# Local runtime data, databases, mail outbox and sessions
+/storage/
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+/config/local.php
+/config/*.local.php
+*.pem
+*.key
+# OS/editor files
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+*.pyc

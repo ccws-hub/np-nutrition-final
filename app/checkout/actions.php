@@ -1,0 +1,43 @@
+<?php
+declare(strict_types=1);
+function handle(){
+ global $config,$user,$page,$db;
+ if(!hash_equals($_SESSION['token'],(string)($_POST['token']??''))){http_response_code(403);exit('Seite bitte neu laden.');}
+ $id=(string)($_POST['id']??'');$action=$_POST['action']??'';
+ if($page==='admin')return adminAction($action,$id);
+ if($action==='logout'){$_SESSION=[];session_destroy();go('home');}
+ if(in_array($page,['verify','login','register','forgot','reset'],true)&&($action===$page||($page==='verify'&&$action==='resend')))return accountAction($action);
+ if($action==='save'&&isset($GLOBALS['items'][$id])){
+  if(isset($_SESSION['saved'][$id]))unset($_SESSION['saved'][$id]);else $_SESSION['saved'][$id]=true;
+  $dest=$page==='product'?productUrl($id):($page==='shop'?url('shop',$_GET):url($page));
+  header('Location: '.$dest,true,303);exit;
+ }
+ if(in_array($action,['add','set'],true)&&(available($id)||($action==='set'&&isset($_SESSION['cart'][$id])))){
+  $qty=filter_var($_POST['qty']??null,FILTER_VALIDATE_INT);
+  if($qty===false||$qty<0||$qty>$config['max_qty'])return 'Menge ungültig.';
+  if($action==='add')$qty+=($_SESSION['cart'][$id]??0);
+  if($qty>$config['max_qty'])return 'Maximal '.$config['max_qty'].' pro Artikel.';
+  if($qty>($GLOBALS['items'][$id]['stock']??0)&&$qty>=($_SESSION['cart'][$id]??0))return 'Diese Menge ist nicht mehr verfügbar.';
+  if($qty)$_SESSION['cart'][$id]=$qty;else unset($_SESSION['cart'][$id]);
+  unset($_SESSION["checkout"],$_SESSION["payment"],$_SESSION["quote"]);go('cart');
+ }
+ if($user && (($action==='order' && $page==='checkout') || (in_array($action,['simulate','stripe-test'],true) && $page==='payment'))){
+  $summary=totals();$nonce=$_SESSION['checkout']??'';
+  if(!$nonce||!hash_equals($nonce,(string)($_POST['nonce']??''))||!$summary['lines']||count($summary['lines'])!==count($_SESSION['cart'])||$_SESSION['quote']!==hash('sha256',json_encode($summary)))return 'Warenkorb geändert. Bitte nochmals prüfen.';
+  if($action==='order'){
+  foreach(['street','zip','city'] as $key)if(trim($_POST[$key]??'')==='')return 'Bitte ergänze die Testadresse.';
+  if(!preg_match('/^[0-9]{5}$/D',$_POST['zip']))return 'Die PLZ braucht fünf Ziffern.';
+  $_SESSION['payment']=$nonce;
+  go('payment');
+  }
+  if(($_SESSION['payment']??null)!==$nonce)go('checkout');
+    if(paymentMode()==='stripe-test' && $action==='stripe-test'){
+   try{startStripe((int)$user['id'],$summary,$nonce);}catch(DomainException $e){return $e->getMessage();}catch(Throwable){return 'Stripe ist gerade nicht erreichbar. Bitte prüfe dein Konto, bevor du es erneut versuchst.';}
+  }
+  if(paymentMode()!=='simulation'||$action!=='simulate')return 'Zahlungsart nicht verfügbar.';
+  try{$orderId=saveOrder((int)$user['id'],$nonce,$summary,'simulated');}
+  catch(DomainException $e){return $e->getMessage();}
+  $_SESSION['cart']=[];unset($_SESSION['checkout'],$_SESSION['payment'],$_SESSION['quote']);go('receipt',['order'=>$orderId]);
+ }
+ return 'Aktion nicht verfügbar.';
+}

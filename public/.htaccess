@@ -1,0 +1,3 @@
+RewriteEngine On
+RewriteRule ^(supplements/?|stripe-webhook)$ index.php [END]
+RewriteRule ^(kategorie|produkt)/[a-z0-9/-]+$ index.php [END]

@@ -1,0 +1,46 @@
+/* One interface family. Arabic-script glyphs are supplied by Vazirmatn. */
+@font-face {
+  font-family: 'NP Sans';
+  src: url('../fonts/inter-variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'NP Sans';
+  src: url('../fonts/vazirmatn-variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+:root {
+  --np-interface-font: 'NP Sans', sans-serif;
+  font-family: var(--np-interface-font);
+}
+
+:where(button, input, select, textarea, option, code, pre, kbd, samp) {
+  font-family: inherit;
+}
+
+:root[lang=fa] body :where(:not(svg, svg *)) {
+  letter-spacing: normal !important;
+}
+
+.copy .btn { font-weight: 720; }
+.detail h1, .payment .payTitle { font-weight: 760; letter-spacing: -.045em; }
+.categoryHero h1 { letter-spacing: -.035em; }
+.npRail a b { font-size: clamp(.72rem,.92vw,.85rem); line-height: 1.28; font-weight: 750; }
+.training small { font-size: .82rem; font-weight: 750; letter-spacing: .12em; }
+.training h2 {
+  font: 820 clamp(2.5rem,5.2vw,5.4rem)/1.02 var(--np-interface-font);
+  letter-spacing: -.045em;
+}
+.training .btn { font-weight: 750; }
+:lang(fa), :lang(ar) { letter-spacing: normal; }
+@media (max-width: 760px) {
+  .training h2 { font-size: clamp(32px, 9.5vw, 44px); }
+  .npRail a b { font-size: 11px; }
+}
