@@ -1,20 +1,34 @@
 <?php
 declare(strict_types=1);
 // Only Stripe test sessions. No secrets, card data or provider URLs in the browser storage.
+function hostedStripeContext():bool {
+ return defined('NP_HOSTED_PREVIEW')||defined('NP_HOSTED_WORKER');
+}
+function stripeKey():string {
+ return hostedStripeContext()?(string)(serverStripe()['key']??''):(string)getenv('NP_STRIPE_KEY');
+}
+function stripeWebhookSecret():string {
+ return hostedStripeContext()?(string)(serverStripe()['webhook']??''):(string)getenv('NP_STRIPE_WEBHOOK');
+}
+function stripeOrigin():string {
+ return hostedStripeContext()?'https://shop.aharimani.de':(string)getenv('NP_ORIGIN');
+}
 function paymentMode():string {
- if(defined('NP_HOSTED_PREVIEW'))return defined('NP_HOSTED_TEST')?'simulation':'disabled';
- $mode=getenv('NP_PAYMENT')?:'simulation';
+ if(hostedStripeContext()){
+  if(!defined('NP_HOSTED_TEST')&&!defined('NP_HOSTED_WEBHOOK')&&!defined('NP_HOSTED_WORKER'))return 'disabled';
+  $mode=serverStripe()['mode']??'simulation';
+ }else $mode=getenv('NP_PAYMENT')?:'simulation';
  if($mode==='simulation')return $mode;
- return $mode==='stripe-test' && preg_match('/^sk_test_[a-zA-Z0-9]+$/D',(string)getenv('NP_STRIPE_KEY'))
-  && preg_match('/^whsec_[a-zA-Z0-9]+$/D',(string)getenv('NP_STRIPE_WEBHOOK'))
-  && preg_match('~^http://127[.]0[.]0[.]1:[0-9]{2,5}$~D',(string)getenv('NP_ORIGIN'))?'stripe-test':'disabled';
+ return $mode==='stripe-test' && preg_match('/^sk_test_[a-zA-Z0-9]+$/D',stripeKey())
+  && preg_match('/^whsec_[a-zA-Z0-9]+$/D',stripeWebhookSecret())
+  && (hostedStripeContext()||preg_match('~^http://127[.]0[.]0[.]1:[0-9]{2,5}$~D',stripeOrigin()))?'stripe-test':'disabled';
 }
 function stripeTable():void {
  query('CREATE TABLE IF NOT EXISTS attempts(nonce TEXT PRIMARY KEY, uid INTEGER NOT NULL, summary TEXT NOT NULL, sid TEXT UNIQUE)');
 }
 function stripeApi(string $path, array $params=[],string $key=''):array {
  if(paymentMode()!=='stripe-test')throw new RuntimeException();
- $headers=['Authorization: Bearer '.getenv('NP_STRIPE_KEY'),'Content-Type: application/x-www-form-urlencoded'];
+ $headers=['Authorization: Bearer '.stripeKey(),'Content-Type: application/x-www-form-urlencoded'];
  if($key!=='')$headers[]='Idempotency-Key: np25-'.$key;
  $options=['method'=>$params?'POST':'GET','header'=>$headers,'timeout'=>12,'follow_location'=>0];
  if($params)$options['content']=http_build_query($params);
@@ -27,8 +41,8 @@ function stripeParams(array $summary,string $nonce):array {
  foreach($summary['lines'] as $l)$lines[]=['quantity'=>$l['qty'],'price_data'=>['currency'=>'eur','unit_amount'=>intdiv($l['total'],$l['qty']),'product_data'=>['name'=>$l['name']]]];
  if($summary['shipping'])$lines[]=['quantity'=>1,'price_data'=>['currency'=>'eur','unit_amount'=>$summary['shipping'],'product_data'=>['name'=>'Versand']]];
  return ['mode'=>'payment','payment_method_types'=>['card'],'locale'=>'de','client_reference_id'=>$nonce,'line_items'=>$lines,
- 'success_url'=>getenv('NP_ORIGIN').'/?p=result&sid={CHECKOUT_SESSION_ID}',
- 'cancel_url'=>getenv('NP_ORIGIN').'/?p=payment&cancel=1'];
+ 'success_url'=>stripeOrigin().'/?p=result&sid={CHECKOUT_SESSION_ID}',
+ 'cancel_url'=>stripeOrigin().'/?p=payment&cancel=1'];
 }
 function startStripe(int $uid,array $summary,string $nonce):never {
  stripeTable();
