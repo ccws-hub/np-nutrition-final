@@ -52,7 +52,7 @@ function smtpConnect(array $s){
 }
 function smtpSend($socket,array $s,array $row):void {
  $from=$s['from'];$to=$s['recipient'];
- if(strtolower($row['email'])!==strtolower($to))throw new RuntimeException('Recipient not allowed');
+ if(strtolower($row['email'])!==strtolower($to)||!preg_match('/^[a-zA-Z0-9._+%-]+@[a-zA-Z0-9.-]+$/D',$from)||!preg_match('/^[a-zA-Z0-9._+%-]+@[a-zA-Z0-9.-]+$/D',$to))throw new RuntimeException('Recipient not allowed');
  smtpCommand($socket,'MAIL FROM:<'.$from.'>',[250]);
  smtpCommand($socket,'RCPT TO:<'.$to.'>',[250,251]);
  smtpCommand($socket,'DATA',[354]);
