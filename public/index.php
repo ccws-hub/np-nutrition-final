@@ -4,7 +4,11 @@ header("Content-Security-Policy: default-src 'self'; base-uri 'none'; form-actio
 header('X-Robots-Tag: noindex, nofollow');
 header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
-if(!in_array($_SERVER['REMOTE_ADDR'],['127.0.0.1','::1'],true)){http_response_code(403);exit('Lokale Vorschau');}
+$localPreview=in_array($_SERVER['REMOTE_ADDR']??'',['127.0.0.1','::1'],true);
+// Public server preview: browsing only, never account or order mutations.
+if(!$localPreview && !in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD'],true)){
+ http_response_code(403);exit('Shop-Vorschau: Bestellungen und Kontoaktionen sind noch nicht freigegeben.');
+}
 require dirname(__DIR__).'/app/bootstrap.php';
 require dirname(__DIR__).'/app/payments/stripe.php';
 boot();
@@ -31,6 +35,9 @@ if($_SESSION['uid']&&(!$user||($user['revision']!==($_SESSION['revision']??null)
 }
 $pages=['verify'=>'E-Mail bestätigen','forgot'=>'Passwort vergessen','reset'=>'Neues Passwort','document'=>'Testbeleg','admin'=>'Verwaltung','home'=>'Startseite','types'=>'Supplement-Arten','shop'=>'Sortiment','product'=>'Produkt','login'=>'Anmelden','register'=>'Konto erstellen','account'=>'Mein Konto','cart'=>'Warenkorb','checkout'=>'Kasse','payment'=>'Zahlung prüfen','receipt'=>'Zahlungsbestätigung','result'=>'Zahlungsstatus','saved'=>'Merkzettel','help'=>'Versand & Service'];
 $page=$_GET['p']??'home';
+if(!$localPreview && !in_array($page,['home','types','shop','product','help','cart','saved'],true)){
+ http_response_code(403);exit('Shop-Vorschau: Kundenkonto, Verwaltung und Checkout sind noch nicht freigegeben.');
+}
 if(!isset($pages[$page]))go('home');
 if(!$user&&in_array($page,['account','checkout','payment','receipt','result','document']))go('login',['next'=>$page]);
 if($user&&in_array($page,['login','register','verify','forgot','reset']))go('account');
