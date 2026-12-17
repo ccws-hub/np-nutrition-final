@@ -5,6 +5,7 @@ $root=dirname(__DIR__);
 require $root.'/app/bootstrap.php';
 require $root.'/app/payments/stripe.php';
 require $root.'/app/payments/reconciliation.php';
+if(is_file($root.'/config/local.php'))define('NP_HOSTED_WORKER',true);
 if(paymentMode()!=='stripe-test'||!is_file($root.'/storage/preview.sqlite')){
  fwrite(STDERR,"Stripe-Testzugang oder lokale Datenbank fehlt. Keine Änderungen.\n");exit(1);
 }
