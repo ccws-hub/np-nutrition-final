@@ -4,9 +4,18 @@ function serverSettings():array {
  static $config=null;
  if($config!==null)return $config;
  $path=dirname(__DIR__,2).'/config/local.php';
- if(!is_file($path))return $config=[];
- $value=require $path;
- return $config=is_array($value)?$value:[];
+ if(!is_file($path)||!is_readable($path))return $config=[];
+ // Never emit accidental plaintext or PHP output from the private configuration.
+ ob_start();
+ try{
+  $value=require $path;
+  $output=ob_get_contents();
+ }catch(Throwable){
+  return $config=[];
+ }finally{
+  ob_end_clean();
+ }
+ return $config=is_array($value)&&trim((string)$output)===''?$value:[];
 }
 function serverStripe():array {
  $s=serverSettings()['stripe']??[];
