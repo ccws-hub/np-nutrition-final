@@ -5,13 +5,24 @@ header('X-Robots-Tag: noindex, nofollow');
 header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
 $localPreview=PHP_SAPI==='cli-server' && in_array($_SERVER['REMOTE_ADDR']??'',['127.0.0.1','::1'],true);
-// Public server preview: browsing only, never account or order mutations.
-if(!$localPreview && !in_array($_SERVER['REQUEST_METHOD']??'',['GET','HEAD'],true)){
- http_response_code(403);exit('Shop-Vorschau: Bestellungen und Kontoaktionen sind noch nicht freigegeben.');
+$method=$_SERVER['REQUEST_METHOD']??'';
+$requestPath=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH);
+if(!$localPreview){
+ define('NP_HOSTED_PREVIEW',true);
+ if(!in_array($method,['GET','HEAD','POST'],true)){http_response_code(405);exit;}
+ if($requestPath==='/stripe-webhook'){http_response_code(404);exit;}
+ foreach($_GET as $value){if(!is_string($value)){http_response_code(400);exit;}}
 }
 require dirname(__DIR__).'/app/bootstrap.php';
 require dirname(__DIR__).'/app/payments/stripe.php';
 boot();
+$hostedTest=false;
+if(!$localPreview){
+ require dirname(__DIR__).'/app/shared/hosted-preview.php';
+ if(in_array($requestPath,['/','/index.php'],true)&&($_GET['p']??'')==='hosted-test')hostedTestPage();
+ $hostedTest=hostedTestAllowed();
+ if($hostedTest)define('NP_HOSTED_TEST',true);
+}
 if(parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH)==='/stripe-webhook'){
  if(paymentMode()!=='stripe-test'||$_SERVER['REQUEST_METHOD']!=='POST'){http_response_code(404);exit;}
  session_write_close();
@@ -35,8 +46,19 @@ if($_SESSION['uid']&&(!$user||($user['revision']!==($_SESSION['revision']??null)
 }
 $pages=['verify'=>'E-Mail bestätigen','forgot'=>'Passwort vergessen','reset'=>'Neues Passwort','document'=>'Testbeleg','admin'=>'Verwaltung','home'=>'Startseite','types'=>'Supplement-Arten','shop'=>'Sortiment','product'=>'Produkt','login'=>'Anmelden','register'=>'Konto erstellen','account'=>'Mein Konto','cart'=>'Warenkorb','checkout'=>'Kasse','payment'=>'Zahlung prüfen','receipt'=>'Zahlungsbestätigung','result'=>'Zahlungsstatus','saved'=>'Merkzettel','help'=>'Versand & Service'];
 $page=$_GET['p']??'home';
-if(!$localPreview && !in_array($page,['home','types','shop','product','help','cart','saved'],true)){
- http_response_code(403);exit('Shop-Vorschau: Kundenkonto, Verwaltung und Checkout sind noch nicht freigegeben.');
+if(!$localPreview && !$hostedTest){
+ if(!in_array($page,['home','types','shop','product','help','cart','saved'],true)){
+  if($method==='GET'||$method==='HEAD')go('hosted-test');
+  http_response_code(403);exit('Geschützter Testzugang erforderlich.');
+ }
+ // Public visitors can change only their own session cart or favorites.
+ if($method==='POST'){
+  $action=$_POST['action']??'';
+  if(!is_string($action)||!in_array($action,['save','add','set'],true)
+   ||!is_string($_POST['id']??null)||!is_string($_POST['token']??null)){
+   http_response_code(403);exit('Geschützter Testzugang erforderlich.');
+  }
+ }
 }
 if(!isset($pages[$page]))go('home');
 if(!$user&&in_array($page,['account','checkout','payment','receipt','result','document']))go('login',['next'=>$page]);
