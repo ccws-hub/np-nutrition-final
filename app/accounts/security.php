@@ -91,6 +91,7 @@ function accountAction(string $action):string {
  if(!$validPassword)return 'Bitte 12 bis 72 Byte für dein Passwort verwenden.';
  if(!allowedRequest('auth-'.$email,15))return 'Zu viele Versuche. Bitte warte 15 Minuten.';
  if($action==='register'){
+  if(defined('NP_HOSTED_TEST')&&smtpReady()&&$email!==strtolower(serverSmtp()['recipient']))return 'Verwende bitte das für den Testversand eingerichtete Postfach.';
   $name=trim((string)($_POST['name']??''));
   if(!$name||strlen($name)>80)return 'Bitte gib deinen Vornamen an.';
   if(!query('INSERT OR IGNORE INTO users(email,name,hash) VALUES(?,?,?)',[$email,$name,password_hash($pass,PASSWORD_DEFAULT)])->rowCount())return 'Registrierung fehlgeschlagen. Falls du schon ein Konto hast, melde dich an.';
