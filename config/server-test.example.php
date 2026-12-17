@@ -1,6 +1,13 @@
 <?php
 // Copy to config/local.php on Plesk only. Never commit actual credentials.
 return [
+ 'database'=>[
+  'host'=>'localhost',
+  'port'=>3306,
+  'name'=>'',
+  'user'=>'',
+  'password'=>'',
+ ],
  'smtp'=>[
   'enabled'=>false,
   'host'=>'',
