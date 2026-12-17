@@ -5,7 +5,14 @@ function handle(){
  if(!hash_equals($_SESSION['token'],(string)($_POST['token']??''))){http_response_code(403);exit('Seite bitte neu laden.');}
  $id=(string)($_POST['id']??'');$action=$_POST['action']??'';
  if($page==='admin')return adminAction($action,$id);
- if($action==='logout'){$_SESSION=[];session_destroy();go('home');}
+ if($action==='logout'){
+  if(defined('NP_HOSTED_TEST')){
+   $until=$_SESSION['hostedTestUntil'];$key=$_SESSION['hostedTestKey'];
+   $_SESSION=['hostedTestUntil'=>$until,'hostedTestKey'=>$key,'cart'=>[],'saved'=>[],'token'=>bin2hex(random_bytes(24)),'uid'=>0];
+   session_regenerate_id(true);
+  }else{$_SESSION=[];session_destroy();}
+  go('home');
+ }
  if(in_array($page,['verify','login','register','forgot','reset'],true)&&($action===$page||($page==='verify'&&$action==='resend')))return accountAction($action);
  if($action==='save'&&isset($GLOBALS['items'][$id])){
   if(isset($_SESSION['saved'][$id]))unset($_SESSION['saved'][$id]);else $_SESSION['saved'][$id]=true;
