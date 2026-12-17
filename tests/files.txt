@@ -375,3 +375,5 @@ views/checkout/status.php
 views/home/index.php
 views/layout.php
 views/shared/menu.php
+app/shared/hosted-preview.php
+tools/hosted-test.php
