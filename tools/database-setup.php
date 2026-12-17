@@ -47,8 +47,9 @@ try{
   $rows=[];
   foreach($items as $sku=>$p){
    if($p['kind']==='variable')continue;
-   if(!is_string($sku)||strlen($sku)>191||!is_int($p['price'])||$p['price']<0)throw new RuntimeException('Invalid catalog');
-   $rows[]=[$sku,$p['price'],$p['price']>0?25:0];
+   $price=$p['price']??0;
+   if(!is_string($sku)||strlen($sku)>191||!is_int($price)||$price<0)throw new RuntimeException('Invalid catalog');
+   $rows[]=[$sku,$price,$price>0?25:0];
   }
   foreach($defs as $sql)$db->exec($sql.' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin');
   $db->beginTransaction();
