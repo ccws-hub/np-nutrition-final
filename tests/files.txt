@@ -377,3 +377,8 @@ views/layout.php
 views/shared/menu.php
 app/shared/hosted-preview.php
 tools/hosted-test.php
+config/server-test.example.php
+app/shared/server-config.php
+app/mail/smtp.php
+tools/mail-worker.php
+tools/hosted-check.php
