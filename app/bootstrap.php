@@ -1,13 +1,14 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__.'/shared/helpers.php';
+require_once __DIR__.'/shared/server-config.php';
 require_once __DIR__.'/catalog/products.php';
 require_once __DIR__.'/inventory/stock.php';
 require_once __DIR__.'/admin/access.php';
 require_once __DIR__.'/accounts/security.php';
 require_once __DIR__.'/mail/outbox.php';
 function query($sql,$args=[]){global $db;$st=$db->prepare($sql);$st->execute($args);return $st;}
-function boot(){
+function boot(bool $withSession=true){
  date_default_timezone_set('Europe/Berlin');
  global $items,$groups,$db,$config;
  $config=require dirname(__DIR__).'/config/shop.php';
@@ -22,6 +23,7 @@ function boot(){
  mailSchema();
  accountSchema();
  inventoryLoad($items);
+ if(!$withSession)return;
  session_save_path($dir);
  session_name('npShop29');
  session_start(['use_strict_mode'=>1,'cookie_httponly'=>true,'cookie_samesite'=>'Lax','cookie_secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off']);
