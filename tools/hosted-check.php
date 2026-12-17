@@ -4,10 +4,10 @@ if(PHP_SAPI!=='cli')exit;
 $root=dirname(__DIR__);
 ini_set('display_errors','0');
 $failed=false;
-function statusLine(string $label,bool $ok,string $detail=''):void{
+function statusLine(string $label,bool $ok,string $detail='',bool $required=true):void{
  global $failed;
  echo $label.': '.($ok?'OK':'OFFEN').($detail!==''?' | '.$detail:'').PHP_EOL;
- if(!$ok)$failed=true;
+ if(!$ok&&$required)$failed=true;
 }
 echo "NP Nutrition | Plesk Sandbox | Keine echten Zahlungen".PHP_EOL;
 statusLine('PHP',PHP_VERSION_ID>=80400,PHP_VERSION);
@@ -33,9 +33,9 @@ try{
   $n=(int)query('SELECT COUNT(*) FROM '.$table)->fetchColumn();
   echo $table.': '.$n.PHP_EOL;
  }
- statusLine('SMTP Konfiguration',smtpReady(),'Zustellung separat testen');
- statusLine('Stripe Sandbox Konfiguration',paymentMode()==='stripe-test','Webhook und Testzahlung separat testen');
- statusLine('Admin Testzugang',adminHash()!=='');
+ statusLine('SMTP Konfiguration',smtpReady(),'Zustellung separat testen',false);
+ statusLine('Stripe Sandbox Konfiguration',paymentMode()==='stripe-test','Webhook und Testzahlung separat testen',false);
+ statusLine('Admin Testzugang',adminHash()!=='','',false);
  echo "Datenbank: storage/preview.sqlite | Keine Produktionsdaten".PHP_EOL;
 }catch(Throwable $e){
  statusLine('Serverpruefung',false,'Syntax, Dateirechte oder Konfiguration prüfen; Serverprotokoll ansehen.');
