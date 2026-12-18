@@ -23,7 +23,7 @@ function cards($keys){
 <b><?=eur($x['price'])?></b></a><?php favorite($key)?></article>
 <?php }echo '</div>';}
 ?>
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?=h($pages[$page])?> · NP Nutrition</title><link rel="preload" href="/assets/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/styles/shop.css"><link rel="stylesheet" href="/assets/styles/typography.css"><script defer src="/assets/scripts/shop.js"></script></head><body data-page="<?=h($page)?>">
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?=h($pages[$page])?> · NP Nutrition</title><link rel="preload" href="/assets/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/styles/shop.css?v=20261218-footer-fix"><link rel="stylesheet" href="/assets/styles/typography.css?v=20261218-footer-fix"><script defer src="/assets/scripts/shop.js"></script></head><body data-page="<?=h($page)?>">
 <div class="notice"><?=icon('truck')?> Versandkostenfrei ab <?=eur($config['free_from'])?> <span>·</span> Deutschland</div>
 <header><div class="wrap bar">
 <button id="menu" class="round" aria-label="Menü öffnen"><?=icon('menu')?></button>
