@@ -49,6 +49,7 @@ $defs=[
  'inventory'=>"CREATE TABLE inventory (sku VARCHAR(191) PRIMARY KEY,price INT NOT NULL CHECK(price>=0),quantity INT NOT NULL CHECK(quantity>=0),held INT NOT NULL DEFAULT 0 CHECK(held>=0 AND held<=quantity),version INT NOT NULL DEFAULT 0)",
  'reservations'=>"CREATE TABLE reservations (nonce VARCHAR(64) PRIMARY KEY,uid BIGINT UNSIGNED NOT NULL,summary LONGTEXT NOT NULL,state VARCHAR(16) NOT NULL CHECK(state IN ('held','sold','released')))",
  'fulfillment'=>"CREATE TABLE fulfillment (order_id BIGINT UNSIGNED PRIMARY KEY,stage VARCHAR(16) NOT NULL CHECK(stage IN ('new','packed','sent')))",
+ 'invoices'=>"CREATE TABLE invoices (order_id BIGINT UNSIGNED PRIMARY KEY,series CHAR(2) NOT NULL CHECK(series IN ('RE','TE')),inv_year INT NOT NULL,inv_seq INT NOT NULL,number VARCHAR(24) NOT NULL UNIQUE,issued VARCHAR(16) NOT NULL,data LONGTEXT NOT NULL,UNIQUE KEY series_year_seq (series,inv_year,inv_seq))",
  'attempts'=>"CREATE TABLE attempts (nonce VARCHAR(64) PRIMARY KEY,uid BIGINT UNSIGNED NOT NULL,summary LONGTEXT NOT NULL,sid VARCHAR(255) UNIQUE)"
 ];
 try{
@@ -79,7 +80,7 @@ try{
   }
   echo "MariaDB Schema: vorhanden | Keine Tabellen ueberschrieben\n";
  }
- foreach(['users','orders','outbox','inventory','reservations','fulfillment','attempts'] as $table){
+ foreach(['users','orders','outbox','inventory','reservations','fulfillment','invoices','attempts'] as $table){
   echo $table.': '.$db->query('SELECT COUNT(*) FROM '.$table)->fetchColumn().PHP_EOL;
  }
  echo "MariaDB Schema: OK | Testbestand, keine Istbestaende\n";

@@ -11,7 +11,7 @@
 <?php else:?><p><?=$l['qty']?> Stück</p><?php endif?></div><b><?=eur($l['total'])?></b></div>
 <?php endforeach?>
 <?php if($checkout):unset($_SESSION['payment']);$_SESSION['checkout']??=bin2hex(random_bytes(16));$_SESSION['quote']=hash('sha256',json_encode($s));?>
-<h2>Testadresse</h2><p>Nur fiktive Daten eingeben. Die Adresse wird nicht gespeichert.</p>
+<h2>Testadresse</h2><p>Nur fiktive Daten eingeben. Die Adresse wird mit der Bestellung gespeichert und erscheint auf der Rechnung.</p>
 <form id="order" method="post" class="fields"><?php form('order')?><input type="hidden" name="nonce" value="<?=$_SESSION['checkout']?>">
 <label>Straße und Hausnummer<input name="street" required></label><label>PLZ<input name="zip" pattern="[0-9]{5}" required></label><label>Ort<input name="city" required></label></form>
 <?php endif?></div>

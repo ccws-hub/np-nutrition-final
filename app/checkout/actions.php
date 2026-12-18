@@ -36,17 +36,19 @@ function handle(){
   if($action==='order'){
   foreach(['street','zip','city'] as $key)if(trim($_POST[$key]??'')==='')return 'Bitte ergänze die Testadresse.';
   if(!preg_match('/^[0-9]{5}$/D',$_POST['zip']))return 'Die PLZ braucht fünf Ziffern.';
+  $_SESSION['address']=['street'=>trim((string)$_POST['street']),'zip'=>trim((string)$_POST['zip']),'city'=>trim((string)$_POST['city']),'country'=>'DE'];
   $_SESSION['payment']=$nonce;
   go('payment');
   }
-  if(($_SESSION['payment']??null)!==$nonce)go('checkout');
+  if(($_SESSION['payment']??null)!==$nonce||!is_array($_SESSION['address']??null))go('checkout');
+  $summary['address']=['name'=>(string)$user['name']]+$_SESSION['address'];
     if(paymentMode()==='stripe-test' && $action==='stripe-test'){
    try{startStripe((int)$user['id'],$summary,$nonce);}catch(DomainException $e){return $e->getMessage();}catch(Throwable){return 'Stripe ist gerade nicht erreichbar. Bitte prüfe dein Konto, bevor du es erneut versuchst.';}
   }
   if(paymentMode()!=='simulation'||$action!=='simulate')return 'Zahlungsart nicht verfügbar.';
   try{$orderId=saveOrder((int)$user['id'],$nonce,$summary,'simulated');}
   catch(DomainException $e){return $e->getMessage();}
-  $_SESSION['cart']=[];unset($_SESSION['checkout'],$_SESSION['payment'],$_SESSION['quote']);go('receipt',['order'=>$orderId]);
+  $_SESSION['cart']=[];unset($_SESSION['checkout'],$_SESSION['payment'],$_SESSION['quote'],$_SESSION['address']);go('receipt',['order'=>$orderId]);
  }
  return 'Aktion nicht verfügbar.';
 }

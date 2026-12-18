@@ -97,6 +97,7 @@ function saveOrder(int $uid,string $nonce,array $s,string $mode):int {
   query('INSERT INTO orders(uid,placed,summary,nonce) VALUES(?,?,?,?)',[$uid,date('d.m.Y'),json_encode($s,JSON_THROW_ON_ERROR),$nonce]);
   $id=(int)$db->lastInsertId();
   query("INSERT INTO fulfillment VALUES(?,'new')",[$id]);
+  invoiceIssue($id,$s);
   orderMail($uid,$id,$s);
   return $id;
  });

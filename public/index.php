@@ -56,7 +56,7 @@ $user=query('SELECT u.id,u.name,u.email,i.revision FROM users u JOIN identities 
 if($_SESSION['uid']&&(!$user||((int)$user['revision']!==($_SESSION['revision']??null)))){
  $_SESSION=[];session_destroy();go('login');
 }
-$pages=['verify'=>'E-Mail bestätigen','forgot'=>'Passwort vergessen','reset'=>'Neues Passwort','document'=>'Testbeleg','admin'=>'Verwaltung','home'=>'Startseite','legal'=>'Rechtliche Informationen','types'=>'Supplement-Arten','shop'=>'Sortiment','product'=>'Produkt','login'=>'Anmelden','register'=>'Konto erstellen','account'=>'Mein Konto','cart'=>'Warenkorb','checkout'=>'Kasse','payment'=>'Zahlung prüfen','receipt'=>'Zahlungsbestätigung','result'=>'Zahlungsstatus','saved'=>'Merkzettel','help'=>'Versand & Service'];
+$pages=['verify'=>'E-Mail bestätigen','forgot'=>'Passwort vergessen','reset'=>'Neues Passwort','document'=>'Testbeleg','invoice'=>'Rechnung','admin'=>'Verwaltung','home'=>'Startseite','legal'=>'Rechtliche Informationen','types'=>'Supplement-Arten','shop'=>'Sortiment','product'=>'Produkt','login'=>'Anmelden','register'=>'Konto erstellen','account'=>'Mein Konto','cart'=>'Warenkorb','checkout'=>'Kasse','payment'=>'Zahlung prüfen','receipt'=>'Zahlungsbestätigung','result'=>'Zahlungsstatus','saved'=>'Merkzettel','help'=>'Versand & Service'];
 $page=$_GET['p']??'home';
 // Admin has its own password + authenticator gate; no customer preview code required.
 if(!$localPreview && $page==='admin' && !hostedHttps()){http_response_code(403);exit('HTTPS erforderlich.');}
@@ -75,15 +75,22 @@ if(!$localPreview && !$hostedTest && $page!=='admin'){
  }
 }
 if(!isset($pages[$page]))go('home');
-if(!$user&&in_array($page,['account','checkout','payment','receipt','result','document']))go('login',['next'=>$page]);
+if(!$user&&in_array($page,['account','checkout','payment','receipt','result','document','invoice']))go('login',['next'=>$page]);
 if($user&&in_array($page,['login','register','verify','forgot','reset']))go('account');
 if($page==='result')stripeReturn((int)$user['id'],(string)($_GET['sid']??''));
 $error=$_SERVER['REQUEST_METHOD']==='POST'?handle():'';
 if($page==='payment' && (empty($_SESSION['payment']) || $_SESSION['payment']!==($_SESSION['checkout']??null)))go('checkout');
-if(in_array($page,['receipt','document'],true)){
+if(in_array($page,['receipt','document','invoice'],true)){
  $order=query('SELECT id,placed,summary FROM orders WHERE uid=? AND id=?',[$user['id'],filter_input(INPUT_GET,'order',FILTER_VALIDATE_INT)?:0])->fetch(PDO::FETCH_ASSOC);
  if(!$order)go('account');
  $s=json_decode($order['summary'],true);
+ if($page==='invoice'){
+  $inv=invoiceFor((int)$order['id']);
+  if(!$inv)go('account');
+  header('Content-Type: application/pdf');
+  header('Content-Disposition: attachment; filename="rechnung-'.preg_replace('/[^A-Za-z0-9-]/','',$inv['number']).'.pdf"');
+  echo invoicePdf($inv,(int)$order['id']);exit;
+ }
  if(!in_array($s['payment']??'',['simulated','stripe-test'],true))go('account');
  if($page==='document'){
   require dirname(__DIR__).'/app/documents/receipt.php';

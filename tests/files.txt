@@ -405,3 +405,5 @@ views/legal/imprint.php
 views/legal/privacy.php
 views/legal/terms.php
 views/legal/withdrawal.php
+app/documents/invoice.php
+tests/invoice.php
