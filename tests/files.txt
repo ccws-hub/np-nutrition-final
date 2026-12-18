@@ -396,3 +396,12 @@ views/shared/footer.php
 views/shared/legal.php
 tools/reviews-setup.php
 tools/release-check.php
+app/shared/company.php
+app/tax/vat.php
+config/company.php
+config/tax.php
+tests/tax.php
+views/legal/imprint.php
+views/legal/privacy.php
+views/legal/terms.php
+views/legal/withdrawal.php

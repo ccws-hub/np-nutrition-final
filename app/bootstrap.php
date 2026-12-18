@@ -3,6 +3,8 @@ declare(strict_types=1);
 require_once __DIR__.'/shared/helpers.php';
 require_once __DIR__.'/shared/server-config.php';
 require_once __DIR__.'/shared/database.php';
+require_once __DIR__.'/shared/company.php';
+require_once __DIR__.'/tax/vat.php';
 require_once __DIR__.'/catalog/products.php';
 require_once __DIR__.'/catalog/reviews.php';
 require_once __DIR__.'/inventory/stock.php';

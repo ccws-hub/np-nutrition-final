@@ -9,8 +9,8 @@ function totals(){
  foreach($_SESSION['cart'] as $id=>$qty){
   if(!isset($items[$id]))continue;
   $x=$items[$id];$total=$x['price']*$qty;
-  $lines[]=['id'=>$id,'name'=>$x['name'],'qty'=>$qty,'total'=>$total];$subtotal+=$total;
+  $lines[]=['id'=>$id,'name'=>$x['name'],'qty'=>$qty,'total'=>$total,'category'=>$x['category']??''];$subtotal+=$total;
  }
  $shipping=$subtotal&&$subtotal<$config['free_from']?$config['shipping']:0;
- return ['lines'=>$lines,'subtotal'=>$subtotal,'shipping'=>$shipping,'total'=>$subtotal+$shipping];
+ return ['lines'=>$lines,'subtotal'=>$subtotal,'shipping'=>$shipping,'total'=>$subtotal+$shipping,'tax'=>vatBreakdown($lines,$shipping,(string)($_SESSION['country']??'DE'))];
 }
