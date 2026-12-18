@@ -1726,3 +1726,26 @@ body[data-page=home] .rail{display:none}
 .npFooterBottom .logo{display:block;width:130px;flex:none}.npFooterBottom .logo img{display:block;width:100%;height:auto}.npFooterBottom>div{display:flex;gap:16px;flex-wrap:wrap}
 @media(max-width:850px){.npFooterLeadInner{grid-template-columns:1fr;gap:22px;padding:32px 0}.npFooterLeadActions{justify-content:flex-start}.npFooterGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 22px;padding:32px 0}.npFooterCommerce{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.npFooterBottom{align-items:flex-start}}
 @media(max-width:480px){.npFooter{margin-top:48px}.npFooterGrid{gap:26px 18px}.npFooterGrid h3{font-size:14px}.npFooterGrid a{font-size:13px}.npFooterCommerce{grid-template-columns:1fr;gap:20px}.npFooterLeadActions{gap:16px}.npFooterBottom{flex-direction:column;gap:14px}.reviewRating{font-size:11px;gap:3px}.reviewStars{font-size:15px}.reviewForm{padding:16px}.reviewSection{margin-top:42px}}
+
+/* Exact legacy NP Nutrition footer: store/support contacts and original provider badges. */
+.npFooterLegacy{background:#050505;color:#f4f4f4;padding:34px 0 22px;margin-top:80px;font-size:14px;line-height:1.55}
+.npFooterLegacy a{color:#e8e8e8;font-weight:450;text-decoration:none}
+.npFooterLegacy a:hover,.npFooterLegacy a:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.npLegacyFooterNav{display:flex;align-items:center;gap:clamp(14px,2.4vw,32px);flex-wrap:wrap;border-bottom:1px solid #333;padding:0 0 24px;margin-bottom:30px}
+.npLegacyFooterNav a{font-size:13px}
+.npLegacyFooterMain{display:grid;grid-template-columns:1.15fr 1fr 1.15fr 1.6fr 1.1fr;gap:clamp(18px,2.8vw,38px);align-items:start}
+.npLegacyFooterMain section{min-width:0}
+.npLegacyFooterBrand{display:flex;flex-direction:column;gap:22px}
+.npLegacyFooterLogo{display:block;width:min(100%,170px)}
+.npLegacyFooterLogo img{width:100%;height:auto;max-height:70px;object-fit:contain;object-position:left center}
+.npLegacyFooterLocation{display:flex;align-items:center;gap:9px;color:#ddd;font-size:13px}
+.npLegacyFooterLocationIcon{width:28px;height:20px;object-fit:contain}
+.npLegacyFooterContact h3,.npLegacyFooterProviders h3{font-size:14px;letter-spacing:0;font-weight:700;color:#fff;margin:0 0 12px}
+.npLegacyFooterContact address{font-style:normal;margin-bottom:9px;color:#ddd}
+.npLegacyFooterContact a{display:block;color:#ddd}
+.npLegacyFooterPaymentIcons{display:block;width:100%;max-width:510px;height:auto;object-fit:contain}
+.npLegacyFooterShippingIcons{display:block;width:100%;max-width:300px;height:auto;object-fit:contain}
+.npLegacyFooterBottom{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;border-top:1px solid #333;margin-top:28px;padding-top:18px;color:#bdbdbd;font-size:12px}
+.npLegacyFooterBottom a{font-size:12px}
+@media(max-width:1000px){.npLegacyFooterMain{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:30px}.npLegacyFooterBrand{grid-column:span 1}.npLegacyFooterProviders:nth-last-child(2){grid-column:span 2}}
+@media(max-width:650px){.npFooterLegacy{margin-top:48px;padding-top:26px}.npLegacyFooterNav{gap:12px 18px;padding-bottom:20px;margin-bottom:24px}.npLegacyFooterNav a{font-size:12px}.npLegacyFooterMain{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}.npLegacyFooterBrand{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:16px}.npLegacyFooterLogo{width:135px}.npLegacyFooterLocation{font-size:11px}.npLegacyFooterMain section{min-width:0}.npLegacyFooterMain section:last-child{grid-column:1/-1}.npLegacyFooterPaymentIcons{max-width:100%}.npLegacyFooterShippingIcons{max-width:260px}.npLegacyFooterBottom{flex-direction:column;align-items:flex-start;gap:8px}}
