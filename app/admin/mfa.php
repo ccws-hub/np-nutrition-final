@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-function adminMfaDir():string{return dirname(__DIR__,2).'/storage';}
+function adminMfaDir():string{return PHP_SAPI==='cli'&&is_string(getenv('NP_TEST_STORAGE'))&&getenv('NP_TEST_STORAGE')!==''?getenv('NP_TEST_STORAGE'):dirname(__DIR__,2).'/storage';}
 function adminBase32(string $bytes):string {
  $a='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';$out='';$buffer=0;$bits=0;
  foreach(unpack('C*',$bytes) as $byte){
@@ -22,7 +22,11 @@ function adminMfaState():array {
  $path=adminMfaDir().'/admin-mfa.json';
  if(!is_file($path)||!is_readable($path)||is_link($path))return [];
  $s=json_decode((string)file_get_contents($path),true);
- return is_array($s)&&is_string($s['secret']??null)&&preg_match('/^[a-f0-9]{40}$/D',$s['secret'])&&is_int($s['last']??null)?$s:[];
+ if(!is_array($s)||!is_string($s['secret']??null)||!preg_match('/^[a-f0-9]{40}$/D',$s['secret'])||!is_int($s['last']??null))return [];
+ $s['recovery']??=[];
+ if(!is_array($s['recovery']))return [];
+ foreach($s['recovery'] as $hash)if(!is_string($hash)||!preg_match('/^[a-f0-9]{64}$/D',$hash))return [];
+ return $s;
 }
 function adminMfaFingerprint():string {
  $s=adminMfaState();return $s?hash('sha256',$s['secret']):'';
@@ -42,11 +46,32 @@ function adminMfaSave(array $state):void {
   if(!chmod($tmp,0600)||file_put_contents($tmp,$payload,LOCK_EX)!==strlen($payload)||!rename($tmp,$dir.'/admin-mfa.json'))throw new RuntimeException('MFA state unavailable');
  }finally{if(is_file($tmp))unlink($tmp);}
 }
+// Zehn Einmal-Wiederherstellungscodes (je 80 Bit). Gespeichert werden nur Hashes.
+function adminRecoveryNormalize(string $code):string {return strtoupper(preg_replace('/[\s-]+/','',$code));}
+function adminRecoveryGenerate(int $count=10):array {
+ $codes=$hashes=[];
+ for($i=0;$i<$count;$i++){
+  $raw=adminBase32(random_bytes(10));
+  $codes[]=implode('-',str_split($raw,4));$hashes[]=hash('sha256',$raw);
+ }
+ return ['codes'=>$codes,'hashes'=>$hashes];
+}
 function adminVerifyTotp(string $code,string $expectedFingerprint):bool {
- if(!preg_match('/^[0-9]{6}$/D',$code))return false;
- return adminMfaLocked(function()use($code,$expectedFingerprint){
+ $recovery=preg_match('/^[A-Za-z2-7]{4}(?:-?[A-Za-z2-7]{4}){3}$/D',$code)?adminRecoveryNormalize($code):null;
+ if($recovery===null&&!preg_match('/^[0-9]{6}$/D',$code))return false;
+ return adminMfaLocked(function()use($code,$expectedFingerprint,$recovery){
   $s=adminMfaState();
   if(!$s||!hash_equals(hash('sha256',$s['secret']),$expectedFingerprint))return false;
+  if($recovery!==null){
+   $hash=hash('sha256',$recovery);
+   foreach($s['recovery'] as $i=>$stored){
+    if(hash_equals($stored,$hash)){
+     unset($s['recovery'][$i]);$s['recovery']=array_values($s['recovery']);adminMfaSave($s);
+     $GLOBALS['adminRecoveryUsed']=true;return true;
+    }
+   }
+   return false;
+  }
   $counter=intdiv(time(),30);$secret=hex2bin($s['secret']);
   foreach([$counter,$counter-1,$counter+1] as $c){
    if($c>$s['last']&&hash_equals(adminTotp($secret,$c),$code)){

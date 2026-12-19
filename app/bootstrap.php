@@ -12,6 +12,7 @@ require_once __DIR__.'/admin/access.php';
 require_once __DIR__.'/accounts/security.php';
 require_once __DIR__.'/mail/outbox.php';
 require_once __DIR__.'/documents/invoice.php';
+require_once __DIR__.'/admin/audit.php';
 function query($sql,$args=[]){global $db;$st=$db->prepare(shopSql($sql));$st->execute($args);return $st;}
 function boot(bool $withSession=true){
  date_default_timezone_set('Europe/Berlin');
@@ -30,6 +31,7 @@ function boot(bool $withSession=true){
  mailSchema();
  accountSchema();
  invoiceSchema();
+ adminSchema();
  inventoryLoad($items);
  if(!$withSession)return;
  session_save_path($dir);

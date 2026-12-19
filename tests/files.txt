@@ -407,3 +407,6 @@ views/legal/terms.php
 views/legal/withdrawal.php
 app/documents/invoice.php
 tests/invoice.php
+app/admin/audit.php
+views/admin/audit.php
+tests/admin.php
