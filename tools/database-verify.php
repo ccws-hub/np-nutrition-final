@@ -12,9 +12,9 @@ function verifyMariaDatabase():bool {
  try{
   $db=openShopDatabase('mysql');
   $counts=[];
-  foreach(['users','orders','outbox','inventory','reservations','fulfillment','attempts'] as $table)$counts[$table]=(int)query('SELECT COUNT(*) FROM '.$table)->fetchColumn();
+  foreach(['users','orders','outbox','inventory','reservations','fulfillment','invoices','audit_log','shipments','attempts'] as $table)$counts[$table]=(int)query('SELECT COUNT(*) FROM '.$table)->fetchColumn();
   echo 'MariaDB Verbindung: OK | Artikel: '.$counts['inventory'].' | Bestehende Bestellungen: '.$counts['orders'].PHP_EOL;
-  foreach(['np_write_lock','users','identities','codes','limits','orders','outbox','inventory','reservations','fulfillment','attempts'] as $table){
+  foreach(['np_write_lock','users','identities','codes','limits','orders','outbox','inventory','reservations','fulfillment','invoices','audit_log','shipments','attempts'] as $table){
    $step='Temporäre Tabelle '.$table;
    $db->exec('CREATE TEMPORARY TABLE `'.$table.'` LIKE `'.$table.'`');
   }

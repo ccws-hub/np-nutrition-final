@@ -16,8 +16,15 @@ function welcomeMail(int $uid):void {
 function passwordChangedMail(int $uid):void {
  enqueueMail($uid,'security','NP Nutrition · Passwort geändert',"Das Passwort deines Kontos wurde geändert. Wenn du das nicht selbst warst, wende dich bitte an den Betreiber.");
 }
-function dispatchMail(int $uid,int $order):void {
- enqueueMail($uid,'dispatch','NP Nutrition · Testversand #'.$order,"Der Versand deiner Testbestellung #$order wurde simuliert.\n\nEs wurde kein Paket versendet. Deinen Bestellstatus findest du im Kundenkonto: ".(hostedOrigin()?:'')."/?p=account",'dispatch-'.$order);
+function dispatchMail(int $uid,int $order,?array $shipment=null,bool $test=true):void {
+ $account=(hostedOrigin()?:'').'/?p=account';
+ if(!$shipment){
+  enqueueMail($uid,'dispatch','NP Nutrition · Testversand #'.$order,"Der Versand deiner Testbestellung #$order wurde simuliert.\n\nEs wurde kein Paket versendet. Deinen Bestellstatus findest du im Kundenkonto: $account",'dispatch-'.$order);
+  return;
+ }
+ $body="Deine Bestellung #$order wurde versendet.\n\nVersanddienstleister: {$shipment['carrier']}\nSendungsnummer: {$shipment['tracking']}\nSendung verfolgen: ".shippingUrl($shipment['carrier'],$shipment['tracking'])."\n\nDeinen Bestellstatus findest du im Kundenkonto: $account";
+ if($test)$body.="\n\nHinweis: Das ist eine Testbestellung. Es wurde kein Paket versendet.";
+ enqueueMail($uid,'dispatch',($test?'NP Nutrition · Testversand #':'NP Nutrition · Versand #').$order,$body,'dispatch-'.$order);
 }
 function orderMail(int $uid,int $order,array $s):void {
  $body="Danke für deine Testbestellung #$order.\n\n";

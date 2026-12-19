@@ -6,7 +6,7 @@ require __DIR__.'/../app/payments/stripe.php';
 $db=new PDO('sqlite::memory:');
 $db->exec('CREATE TABLE orders(id INTEGER PRIMARY KEY,uid INTEGER,placed TEXT,summary TEXT,nonce TEXT UNIQUE)');
 stripeTable();
-inventorySchema();
+inventorySchema();invoiceSchema();
 query("INSERT INTO inventory(sku,price,quantity) VALUES('hazelnut',3490,2)");
 function must($v){if(!$v)throw new RuntimeException('Failed at '.debug_backtrace()[0]['line']);}
 putenv('NP_PAYMENT=stripe-test');

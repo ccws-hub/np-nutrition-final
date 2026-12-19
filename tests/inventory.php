@@ -11,6 +11,7 @@ function connection(string $path):PDO{
 $temp=tempnam(sys_get_temp_dir(),'np-test-');
 $db=connection($temp);
 inventorySchema();
+invoiceSchema();
 query('CREATE TABLE orders(id INTEGER PRIMARY KEY,uid INTEGER,placed TEXT,summary TEXT,nonce TEXT UNIQUE)');
 query("INSERT INTO inventory(sku,price,quantity) VALUES('a',100,1),('b',200,0)");
 $one=['lines'=>[['id'=>'a','qty'=>1,'total'=>100]],'total'=>100];

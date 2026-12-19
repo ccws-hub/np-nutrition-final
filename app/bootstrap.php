@@ -3,12 +3,17 @@ declare(strict_types=1);
 require_once __DIR__.'/shared/helpers.php';
 require_once __DIR__.'/shared/server-config.php';
 require_once __DIR__.'/shared/database.php';
+require_once __DIR__.'/shared/company.php';
+require_once __DIR__.'/tax/vat.php';
+require_once __DIR__.'/shipping/zones.php';
 require_once __DIR__.'/catalog/products.php';
 require_once __DIR__.'/catalog/reviews.php';
 require_once __DIR__.'/inventory/stock.php';
 require_once __DIR__.'/admin/access.php';
 require_once __DIR__.'/accounts/security.php';
 require_once __DIR__.'/mail/outbox.php';
+require_once __DIR__.'/documents/invoice.php';
+require_once __DIR__.'/admin/audit.php';
 function query($sql,$args=[]){global $db;$st=$db->prepare(shopSql($sql));$st->execute($args);return $st;}
 function boot(bool $withSession=true){
  date_default_timezone_set('Europe/Berlin');
@@ -26,6 +31,8 @@ function boot(bool $withSession=true){
  }
  mailSchema();
  accountSchema();
+ invoiceSchema();
+ adminSchema();
  inventoryLoad($items);
  if(!$withSession)return;
  session_save_path($dir);
