@@ -11,6 +11,7 @@ function totals(){
   $x=$items[$id];$total=$x['price']*$qty;
   $lines[]=['id'=>$id,'name'=>$x['name'],'qty'=>$qty,'total'=>$total,'category'=>$x['category']??''];$subtotal+=$total;
  }
- $shipping=$subtotal&&$subtotal<$config['free_from']?$config['shipping']:0;
- return ['lines'=>$lines,'subtotal'=>$subtotal,'shipping'=>$shipping,'total'=>$subtotal+$shipping,'tax'=>vatBreakdown($lines,$shipping,(string)($_SESSION['country']??'DE'))];
+ $country=isset(shippingCountries()[$_SESSION['country']??''])?$_SESSION['country']:'DE';
+ $shipping=shippingCost($subtotal,$country);
+ return ['lines'=>$lines,'subtotal'=>$subtotal,'shipping'=>$shipping,'total'=>$subtotal+$shipping,'country'=>$country,'tax'=>vatBreakdown($lines,$shipping,$country)];
 }

@@ -11,7 +11,7 @@ function invoiceSchema():void {
   issued TEXT NOT NULL, data TEXT NOT NULL, UNIQUE(series,inv_year,inv_seq))");
 }
 function invoiceMoney(int $cents):string {return number_format($cents/100,2,',','.').' €';}
-function invoiceCountry(string $code):string {return ['DE'=>'Deutschland'][$code]??$code;}
+function invoiceCountry(string $code):string {return shippingCountryName($code);}
 // Baut den unveränderlichen Rechnungsinhalt aus der Bestellung. Muss innerhalb der Bestell-Transaktion laufen.
 function invoiceBuild(string $number,string $series,array $s):array {
  $c=companyInfo();

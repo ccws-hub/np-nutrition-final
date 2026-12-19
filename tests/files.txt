@@ -410,3 +410,6 @@ tests/invoice.php
 app/admin/audit.php
 views/admin/audit.php
 tests/admin.php
+app/shipping/zones.php
+config/shipping.php
+tests/shipping.php

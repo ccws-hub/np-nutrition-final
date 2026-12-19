@@ -30,13 +30,18 @@ function handle(){
   if($qty)$_SESSION['cart'][$id]=$qty;else unset($_SESSION['cart'][$id]);
   unset($_SESSION["checkout"],$_SESSION["payment"],$_SESSION["quote"]);go('cart');
  }
+ if($user&&$action==='country'&&$page==='checkout'){
+  $country=strtoupper(is_string($_POST['country']??null)?$_POST['country']:'');
+  if(!isset(shippingCountries()[$country]))return 'Bitte wähle ein Lieferland aus der Liste.';
+  $_SESSION['country']=$country;unset($_SESSION['payment'],$_SESSION['quote']);go('checkout');
+ }
  if($user && (($action==='order' && $page==='checkout') || (in_array($action,['simulate','stripe-test'],true) && $page==='payment'))){
   $summary=totals();$nonce=$_SESSION['checkout']??'';
   if(!$nonce||!hash_equals($nonce,(string)($_POST['nonce']??''))||!$summary['lines']||count($summary['lines'])!==count($_SESSION['cart'])||$_SESSION['quote']!==hash('sha256',json_encode($summary)))return 'Warenkorb geändert. Bitte nochmals prüfen.';
   if($action==='order'){
-  foreach(['street','zip','city'] as $key)if(trim($_POST[$key]??'')==='')return 'Bitte ergänze die Testadresse.';
-  if(!preg_match('/^[0-9]{5}$/D',$_POST['zip']))return 'Die PLZ braucht fünf Ziffern.';
-  $_SESSION['address']=['street'=>trim((string)$_POST['street']),'zip'=>trim((string)$_POST['zip']),'city'=>trim((string)$_POST['city']),'country'=>'DE'];
+  foreach(['street','zip','city'] as $key)if(!is_string($_POST[$key]??null)||trim($_POST[$key])===''||strlen($_POST[$key])>120)return 'Bitte ergänze die Testadresse.';
+  if(!postalValid($summary['country'],(string)$_POST['zip']))return 'Bitte prüfe die Postleitzahl für '.shippingCountryName($summary['country']).'.';
+  $_SESSION['address']=['street'=>trim((string)$_POST['street']),'zip'=>trim((string)$_POST['zip']),'city'=>trim((string)$_POST['city']),'country'=>$summary['country']];
   $_SESSION['payment']=$nonce;
   go('payment');
   }
